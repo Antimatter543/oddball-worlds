@@ -1,0 +1,17 @@
+slice 0-10: 1652 rows, 81 s
+slice 10-20: 1663 rows, 46 s
+slice 20-30: 1583 rows, 95 s
+slice 30-40: 1562 rows, 33 s
+slice 40-50: 1609 rows, 55 s
+slice 50-60: 1706 rows, 119 s
+slice 60-70: 1735 rows, 92 s
+slice 70-80: 1716 rows, 103 s
+slice 80-90: 1746 rows, 93 s
+retry 90 TimeoutError('Timeout limit of 150 exceeded.')
+slice 90-100: 1706 rows, 170 s
+retry 100 TimeoutError('Timeout limit of 150 exceeded.')
+slice 100-110: 1598 rows, 193 s
+slice 110-120: 1649 rows, 85 s
+slice 120-130: 1589 rows, 147 s
+slice 130-140: 1548 rows, 136 s
+slice 140-150: 1553 rows, 46 s

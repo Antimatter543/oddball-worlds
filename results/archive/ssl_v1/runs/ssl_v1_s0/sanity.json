@@ -1,0 +1,34 @@
+{
+ "copy_check_val": {
+  "mean_z2": 0.9312,
+  "mse_model": 1.1248,
+  "mse_interp": 1.8871,
+  "mse_zero": 1.1358,
+  "n_bins": 1939123
+ },
+ "nuisance_probe": {
+  "camera": {
+   "acc": 0.5475,
+   "chance": 0.2617,
+   "n_classes": 4
+  },
+  "camera_ccd": {
+   "acc": 0.2577,
+   "chance": 0.0705,
+   "n_classes": 16
+  },
+  "tmag_bin": {
+   "acc": 0.4677,
+   "chance": 0.41,
+   "n_classes": 7
+  }
+ },
+ "recon_plots": [
+  "/home/antiraedus/Projects/oddball-worlds/.claude/worktrees/agent-ad645dd40a38abe52/outputs/ml/ssl_v1/recon_random.png",
+  "/home/antiraedus/Projects/oddball-worlds/.claude/worktrees/agent-ad645dd40a38abe52/outputs/ml/ssl_v1/recon_faint.png",
+  "/home/antiraedus/Projects/oddball-worlds/.claude/worktrees/agent-ad645dd40a38abe52/outputs/ml/ssl_v1/recon_bright.png",
+  "/home/antiraedus/Projects/oddball-worlds/.claude/worktrees/agent-ad645dd40a38abe52/outputs/ml/ssl_v1/recon_known_0.png",
+  "/home/antiraedus/Projects/oddball-worlds/.claude/worktrees/agent-ad645dd40a38abe52/outputs/ml/ssl_v1/recon_known_1.png",
+  "/home/antiraedus/Projects/oddball-worlds/.claude/worktrees/agent-ad645dd40a38abe52/outputs/ml/ssl_v1/recon_known_2.png"
+ ]
+}

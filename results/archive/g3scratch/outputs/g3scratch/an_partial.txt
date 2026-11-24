@@ -1,0 +1,30 @@
+/home/antiraedus/Projects/oddball-worlds/.claude/worktrees/agent-a5f4fdd5e9d15402c/spikes/mdwarf_stack/gate3/analyze3.py:227: SmallSampleWarning: One or more sample arguments is too small; all returned values will be NaN. See documentation for sample size requirements.
+  P(f"KS vs full list: Tmag p = {ks_2samp(ms.Tmag, full.Tmag).pvalue:.2f}, predicted sectors "
+/home/antiraedus/Projects/oddball-worlds/.claude/worktrees/agent-a5f4fdd5e9d15402c/spikes/mdwarf_stack/gate3/analyze3.py:228: SmallSampleWarning: One or more sample arguments is too small; all returned values will be NaN. See documentation for sample size requirements.
+  f"p = {ks_2samp(ms.n_sectors, full.n_sectors).pvalue:.2f}; medians sample/full Tmag "
+/home/antiraedus/Projects/oddball-worlds/.claude/worktrees/agent-a5f4fdd5e9d15402c/spikes/mdwarf_stack/gate3/analyze3.py:252: RuntimeWarning: invalid value encountered in scalar divide
+  P(f"- real/predicted over stars with data: {found[okm].sum() / pred[okm].sum():.3f} "
+/home/antiraedus/Projects/oddball-worlds/.claude/worktrees/agent-a5f4fdd5e9d15402c/spikes/mdwarf_stack/gate3/analyze3.py:253: RuntimeWarning: invalid value encountered in scalar divide
+  f"(50 pc survey 0.778); over all measured stars {found.sum() / pred[nd | okm].sum():.3f} "
+/home/antiraedus/Projects/oddball-worlds/.claude/worktrees/agent-a5f4fdd5e9d15402c/spikes/mdwarf_stack/gate3/analyze3.py:255: RuntimeWarning: invalid value encountered in scalar divide
+  f"{found_all[okm].sum() / pred[okm].sum():.3f}")
+/home/antiraedus/Projects/oddball-worlds/.venv/lib/python3.13/site-packages/numpy/_core/fromnumeric.py:3862: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/home/antiraedus/Projects/oddball-worlds/.venv/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/antiraedus/Projects/oddball-worlds/.claude/worktrees/agent-a5f4fdd5e9d15402c/spikes/mdwarf_stack/gate3/analyze3.py:433: RuntimeWarning: Mean of empty slice
+  P(f"- per searched star: mean {cpu.mean():.1f} CPU-s (median {np.median(cpu):.1f}, max "
+/home/antiraedus/Projects/oddball-worlds/.venv/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/antiraedus/Projects/oddball-worlds/.venv/lib/python3.13/site-packages/numpy/_core/fromnumeric.py:3862: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+Traceback (most recent call last):
+  File "/home/antiraedus/Projects/oddball-worlds/.claude/worktrees/agent-a5f4fdd5e9d15402c/spikes/mdwarf_stack/gate3/analyze3.py", line 598, in <module>
+    main()
+    ~~~~^^
+  File "/home/antiraedus/Projects/oddball-worlds/.claude/worktrees/agent-a5f4fdd5e9d15402c/spikes/mdwarf_stack/gate3/analyze3.py", line 434, in main
+    f"{cpu.max():.0f}); survey (50 pc, Kaggle) 89.9 CPU-h / 4,350 = 74.4 s; download wall "
+       ~~~~~~~^^
+  File "/home/antiraedus/Projects/oddball-worlds/.venv/lib/python3.13/site-packages/numpy/_core/_methods.py", line 41, in _amax
+    return umr_maximum(a, axis, None, out, keepdims, initial, where)
+ValueError: zero-size array to reduction operation maximum which has no identity

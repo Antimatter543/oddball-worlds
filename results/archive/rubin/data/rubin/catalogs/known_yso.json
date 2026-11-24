@@ -1,0 +1,8 @@
+{
+ "catalog": "known_yso",
+ "vizier": "J/A+A/674/A21/kyso",
+ "server": "vizier.cfa.harvard.edu",
+ "filters": {},
+ "rows": 11671,
+ "downloaded_utc": "2026-11-09T04:48:27+00:00"
+}

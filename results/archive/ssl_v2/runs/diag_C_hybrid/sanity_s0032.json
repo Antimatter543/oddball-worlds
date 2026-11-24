@@ -1,0 +1,67 @@
+{
+ "held_out_sector": true,
+ "context": {
+  "n_signal_stars": 725,
+  "blocks_2-8_40pct": {
+   "n_bins": 351685,
+   "mse_model": 1.1741993237286117,
+   "mse_zero": 1.5208935733420241,
+   "mse_interp": 2.0307083105509878,
+   "gain_vs_zero": 0.2279543129711461,
+   "gain_vs_interp": 0.4217784417250853
+  },
+  "single_patch_10pct": {
+   "n_bins": 81814,
+   "mse_model": 0.9946843154771579,
+   "mse_zero": 1.5559290130273555,
+   "mse_interp": 1.301119366195469,
+   "gain_vs_zero": 0.36071356266966803,
+   "gain_vs_interp": 0.23551647810326648
+  },
+  "sinusoid_0.7d": {
+   "hide1": {
+    "corr_mean": 0.5344554861829557,
+    "corr_pooled": 0.7242644163901006,
+    "mse_model": 0.4102689027786255,
+    "mse_zero": 0.5375430583953857
+   },
+   "hide4": {
+    "corr_mean": 0.3472231232300518,
+    "corr_pooled": 0.30278777453349565,
+    "mse_model": 0.5016496777534485,
+    "mse_zero": 0.5377907752990723
+   }
+  },
+  "sinusoid_2.0d": {
+   "hide1": {
+    "corr_mean": 0.3812885037048436,
+    "corr_pooled": 0.9085220177555243,
+    "mse_model": 0.09934715181589127,
+    "mse_zero": 0.5389828681945801
+   },
+   "hide4": {
+    "corr_mean": 0.8758376952924043,
+    "corr_pooled": 0.8956873015013702,
+    "mse_model": 0.10831110179424286,
+    "mse_zero": 0.542510986328125
+   }
+  }
+ },
+ "nuisance_probe": {
+  "camera": {
+   "acc": 0.3558,
+   "chance": 0.2585,
+   "n_classes": 4
+  },
+  "camera_ccd": {
+   "acc": 0.1368,
+   "chance": 0.0693,
+   "n_classes": 16
+  },
+  "tmag_bin": {
+   "acc": 0.502,
+   "chance": 0.414,
+   "n_classes": 5
+  }
+ }
+}

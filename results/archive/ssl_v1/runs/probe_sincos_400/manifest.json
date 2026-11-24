@@ -1,0 +1,62 @@
+{
+ "caches": [
+  {
+   "dir": "/home/antiraedus/Projects/oddball-worlds/data/ml_cache/tess-spoc__s0032",
+   "origin": 104363,
+   "n": 159963,
+   "sectors": [
+    32
+   ]
+  }
+ ],
+ "provenance": {
+  "32": {
+   "sector": 32,
+   "product": "TESS-SPOC",
+   "product_full": "TESS-SPOC FFI light curves, MAST HLSP hlsp_tess-spoc",
+   "hlsp_version": "v1",
+   "doi": "10.17909/t9-wpz1-8s54",
+   "download_utc": [
+    "2026-11-09T04:34:53Z",
+    "2026-11-09T04:36:18Z",
+    "2026-11-09T06:12:56Z"
+   ]
+  }
+ },
+ "n_train": 127901,
+ "n_val_eval": 8000,
+ "split_counts": {
+  "train": 127901,
+  "test": 16244,
+  "val": 15800,
+  "known": 18
+ },
+ "excluded_from_training": {
+  "known_tics_in_data": [
+   4206238,
+   4294664,
+   4350339,
+   4350574,
+   34397579,
+   38090218,
+   43488669,
+   50583973,
+   50625209,
+   50625269,
+   50658071,
+   50745441,
+   167303776,
+   248992945,
+   270577175,
+   284158141,
+   284730577,
+   457231768
+  ],
+  "known_positive_list_size": 317,
+  "n_val": 15800,
+  "n_test": 16244,
+  "n_train_dropped_low_obs": 0,
+  "injection_hosts": "none in train by construction (hosts are val/test only)"
+ },
+ "common_gap_mask_bins": 1128
+}

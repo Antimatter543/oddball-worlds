@@ -1,0 +1,43 @@
+{
+ "scorers": [
+  "ssl_v2",
+  "ssl_v2_seed1"
+ ],
+ "n": 100,
+ "bar": 0.5,
+ "score": {
+  "pairs": {
+   "ssl_v2|ssl_v2_seed1": 0.39
+  },
+  "mean": 0.39,
+  "passes": false
+ },
+ "score_knn": {
+  "pairs": {
+   "ssl_v2|ssl_v2_seed1": 0.13
+  },
+  "mean": 0.13,
+  "passes": false
+ },
+ "score_recon": {
+  "pairs": {
+   "ssl_v2|ssl_v2_seed1": 0.84
+  },
+  "mean": 0.84,
+  "passes": true
+ },
+ "score_iforest": {
+  "pairs": {
+   "ssl_v2|ssl_v2_seed1": 0.77
+  },
+  "mean": 0.77,
+  "passes": true
+ },
+ "score_recon_mean": {
+  "pairs": {
+   "ssl_v2|ssl_v2_seed1": 0.83
+  },
+  "mean": 0.83,
+  "passes": true
+ }
+}

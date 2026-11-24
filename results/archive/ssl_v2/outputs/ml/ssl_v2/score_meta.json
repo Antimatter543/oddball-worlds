@@ -1,0 +1,32 @@
+{
+ "run": "/home/antiraedus/Projects/oddball-worlds/.claude/worktrees/agent-ab0fe88fa41f857c7/runs/ssl_v2_s0",
+ "epoch": 7,
+ "val_nll": 0.4654611151218414,
+ "k": 20,
+ "n_masks": 5,
+ "mask_block": 8,
+ "scorers": {
+  "ssl_v2": [
+   "score_knn",
+   "score_recon",
+   "score_iforest"
+  ],
+  "ssl_v2_recon": [
+   "score_recon"
+  ],
+  "ssl_v2_iforest": [
+   "score_iforest"
+  ]
+ },
+ "trained_on_sectors": [
+  33,
+  38,
+  43,
+  44,
+  55
+ ],
+ "held_out": true,
+ "reference": "real train+val",
+ "data_root": "/home/antiraedus/Projects/oddball-worlds/.claude/worktrees/agent-ab0fe88fa41f857c7/data",
+ "sys_columns": "copied from outputs/scores/classical (sys_flag veto)"
+}

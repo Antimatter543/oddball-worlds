@@ -1,0 +1,11 @@
+14:39 shard 0: status "KernelWorkerStatus.RUNNING"
+14:39 shard 1: status "KernelWorkerStatus.RUNNING"
+14:39 shard 2: status "KernelWorkerStatus.RUNNING"
+14:39 shard 3: status "KernelWorkerStatus.RUNNING"
+14:39 shard 4: status "KernelWorkerStatus.RUNNING"
+15:28 shard 3: status "KernelWorkerStatus.COMPLETE"
+15:53 shard 0: status "KernelWorkerStatus.COMPLETE"
+15:53 shard 1: status "KernelWorkerStatus.COMPLETE"
+16:05 shard 2: status "KernelWorkerStatus.COMPLETE"
+16:13 shard 4: status "KernelWorkerStatus.COMPLETE"
+16:13 all kernels finished

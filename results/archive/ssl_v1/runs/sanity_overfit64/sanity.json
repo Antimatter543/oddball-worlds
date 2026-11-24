@@ -1,0 +1,50 @@
+{
+ "overfit": {
+  "mean_z2": 0.9647,
+  "mse_model": 0.9726,
+  "mse_interp": 1.7514,
+  "mse_zero": 1.1063,
+  "n_bins": 31816
+ },
+ "overfit_fixed": {
+  "n_rows": 32,
+  "steps": 1500,
+  "history": [
+   {
+    "step": 0,
+    "loss": 0.7678,
+    "mean_z2": 1.2199
+   },
+   {
+    "step": 250,
+    "loss": -0.0138,
+    "mean_z2": 0.7148
+   },
+   {
+    "step": 500,
+    "loss": -0.2967,
+    "mean_z2": 0.0567
+   },
+   {
+    "step": 750,
+    "loss": -0.3289,
+    "mean_z2": 0.0319
+   },
+   {
+    "step": 1000,
+    "loss": -0.4155,
+    "mean_z2": 0.0115
+   },
+   {
+    "step": 1250,
+    "loss": -0.4566,
+    "mean_z2": 0.0038
+   },
+   {
+    "step": 1499,
+    "loss": -0.4754,
+    "mean_z2": 0.0087
+   }
+  ]
+ }
+}

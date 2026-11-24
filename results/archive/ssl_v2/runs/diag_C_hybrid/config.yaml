@@ -1,0 +1,38 @@
+train:
+  run_id: diag_C_hybrid
+  cache_dirs:
+  - /home/antiraedus/Projects/oddball-worlds/.claude/worktrees/agent-ab0fe88fa41f857c7/data/ml_cache/tess-spoc__s0033
+  seed: 0
+  batch_size: 256
+  lr: 0.0005
+  weight_decay: 0.05
+  warmup_frac: 0.03
+  max_epochs: 8
+  patience: 3
+  mask_ratio: 0.4
+  amp: false
+  common_gap_mask: true
+  drop_sap: true
+  val_max: 2000
+  max_steps_per_epoch: 200
+  overfit_rows: 0
+  augment: true
+  block_min: 2
+  block_max: 8
+  sig_n: 600
+  sig_frac: 0.0
+model:
+  d_model: 128
+  n_layers: 8
+  n_heads: 8
+  ff_mult: 4
+  dropout: 0.0
+  n_patches: 80
+  patch: 16
+  in_ch: 4
+  sap_weight: 0.5
+  nll_beta: 0.5
+  pos_mode: sincos
+  embed_norm: true
+  arch: hybrid
+  n_conv: 3

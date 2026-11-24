@@ -1,0 +1,36 @@
+{
+ "run_utc": "2026-11-09T05:46:12+00:00",
+ "api": "https://api-lsst.alerce.online/",
+ "mode": "field",
+ "config": {
+  "dmag_min": 1.0,
+  "snr_min": 5.0,
+  "min_nights": 2,
+  "min_baseline_nights": 3,
+  "baseline_quantile": 0.25,
+  "night_offset": 0.667,
+  "max_interleave": 0.1,
+  "min_run_fraction": 0.5,
+  "rise_level": 0.8,
+  "xband_min": 0.5,
+  "xband_contradict": 0.25,
+  "xband_window_days": 2.0,
+  "saturation_mag": 16.5,
+  "scatter_floor": 0.02,
+  "template_scatter_floor": 0.05,
+  "use_template": true
+ },
+ "objects": 1213,
+ "eligible": 1213,
+ "processed": 1213,
+ "errors": 11,
+ "candidates": 0,
+ "reasons": {
+  "no_sustained_brightening": 1202,
+  "": 11
+ },
+ "lc_mjd_range": [
+  61033.285258179065,
+  61235.25889591969
+ ]
+}

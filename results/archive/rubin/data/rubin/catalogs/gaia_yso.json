@@ -1,0 +1,10 @@
+{
+ "catalog": "gaia_yso",
+ "vizier": "I/358/vclassre",
+ "server": "vizier.cfa.harvard.edu",
+ "filters": {
+  "Class": "YSO"
+ },
+ "rows": 79375,
+ "downloaded_utc": "2026-11-09T04:48:25+00:00"
+}

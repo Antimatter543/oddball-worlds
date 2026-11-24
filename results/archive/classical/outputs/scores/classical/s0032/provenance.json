@@ -1,0 +1,51 @@
+{
+  "sector": 32,
+  "variants": {
+    "classical": [
+      "raw",
+      "mean"
+    ],
+    "classical_tail": [
+      "raw",
+      "tail"
+    ],
+    "classical_cm": [
+      "masked",
+      "mean"
+    ]
+  },
+  "inj": [
+    "v1"
+  ],
+  "subscores": [
+    "pdc_skew_abs",
+    "pdc_m_abs",
+    "pdc_q_aper",
+    "pdc_dip_snr",
+    "pdc_dip_depth",
+    "pdc_dip_asym",
+    "pdc_dip_dur",
+    "pdc_bump_snr",
+    "pdc_xs_var",
+    "pdc_frac_neg3",
+    "sap_skew_abs",
+    "sap_m_abs",
+    "sap_q_aper",
+    "sap_dip_snr",
+    "sap_dip_depth",
+    "sap_dip_asym",
+    "sap_dip_dur",
+    "sap_bump_snr",
+    "sap_xs_var",
+    "sap_frac_neg3"
+  ],
+  "grid": [
+    104361,
+    1253,
+    0.020833333333333332
+  ],
+  "dir_cm_pmax": 1e-07,
+  "seconds": 70,
+  "source_provenance": "/home/antiraedus/Projects/oddball-worlds/data/tess-spoc/s0032/provenance.json",
+  "variant": "classical"
+}

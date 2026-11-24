@@ -1,0 +1,14 @@
+{
+ "run": "/home/antiraedus/Projects/oddball-worlds/.claude/worktrees/agent-ad645dd40a38abe52/runs/ssl_v1_s0",
+ "epoch": 5,
+ "val_nll": 0.40094019532203673,
+ "k": 20,
+ "n_masks": 5,
+ "combine": [
+  "score_knn",
+  "score_recon",
+  "score_iforest"
+ ],
+ "reference": "real train+val",
+ "data_root": "/home/antiraedus/Projects/oddball-worlds/data"
+}

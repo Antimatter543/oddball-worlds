@@ -1,0 +1,54 @@
+{
+ "scorers": [
+  "ssl_v2_iforest",
+  "ssl_v2_seed1_iforest",
+  "ssl_v2_seed2_iforest"
+ ],
+ "n": 100,
+ "bar": 0.5,
+ "score": {
+  "pairs": {
+   "ssl_v2_iforest|ssl_v2_seed1_iforest": 0.7,
+   "ssl_v2_iforest|ssl_v2_seed2_iforest": 0.69,
+   "ssl_v2_seed1_iforest|ssl_v2_seed2_iforest": 0.7
+  },
+  "mean": 0.697,
+  "passes": true
+ },
+ "score_knn": {
+  "pairs": {
+   "ssl_v2_iforest|ssl_v2_seed1_iforest": 0.13,
+   "ssl_v2_iforest|ssl_v2_seed2_iforest": 0.18,
+   "ssl_v2_seed1_iforest|ssl_v2_seed2_iforest": 0.28
+  },
+  "mean": 0.197,
+  "passes": false
+ },
+ "score_recon": {
+  "pairs": {
+   "ssl_v2_iforest|ssl_v2_seed1_iforest": 0.84,
+   "ssl_v2_iforest|ssl_v2_seed2_iforest": 0.84,
+   "ssl_v2_seed1_iforest|ssl_v2_seed2_iforest": 0.83
+  },
+  "mean": 0.837,
+  "passes": true
+ },
+ "score_iforest": {
+  "pairs": {
+   "ssl_v2_iforest|ssl_v2_seed1_iforest": 0.77,
+   "ssl_v2_iforest|ssl_v2_seed2_iforest": 0.78,
+   "ssl_v2_seed1_iforest|ssl_v2_seed2_iforest": 0.8
+  },
+  "mean": 0.783,
+  "passes": true
+ },
+ "score_recon_mean": {
+  "pairs": {
+   "ssl_v2_iforest|ssl_v2_seed1_iforest": 0.83,
+   "ssl_v2_iforest|ssl_v2_seed2_iforest": 0.84,
+   "ssl_v2_seed1_iforest|ssl_v2_seed2_iforest": 0.83
+  },
+  "mean": 0.833,
+  "passes": true
+ }
+}

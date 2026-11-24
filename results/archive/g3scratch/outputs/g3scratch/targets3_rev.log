@@ -1,0 +1,18 @@
+slice 350-360: 1646 rows, 66 s
+slice 340-350: 1640 rows, 31 s
+slice 330-340: 1791 rows, 27 s
+slice 320-330: 1678 rows, 60 s
+slice 310-320: 1702 rows, 67 s
+slice 300-310: 1750 rows, 48 s
+retry 290 TimeoutError('Timeout limit of 150 exceeded.')
+slice 290-300: 1805 rows, 173 s
+slice 280-290: 1722 rows, 111 s
+slice 270-280: 1703 rows, 100 s
+slice 260-270: 1791 rows, 56 s
+retry 250 ReadTimeout(ReadTimeoutError("HTTPSConnectionPool(host='mast.stsci.edu', port=443): Read timed out. (read timeout=None)"))
+slice 250-260: 1735 rows, 205 s
+slice 240-250: 1797 rows, 34 s
+slice 170-180: 1584 rows, 130 s
+slice 160-170: 1575 rows, 120 s
+slice 150-160: 1652 rows, 120 s
+slice 140-150: 1553 rows, 12 s

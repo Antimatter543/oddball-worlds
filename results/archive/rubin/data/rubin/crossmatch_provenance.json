@@ -1,0 +1,21 @@
+{
+ "run_utc": "2026-11-09T05:26:28+00:00",
+ "api": "https://api-lsst.alerce.online/",
+ "cell_deg": 2.0,
+ "min_ndet": 2,
+ "radius_arcsec": 1.0,
+ "tiles": 3394,
+ "tiles_with_lsst": 243,
+ "tiles_star_mode": 205,
+ "tiles_error": 0,
+ "tiles_truncated": 0,
+ "star_cones_for_truncated_tiles": 0,
+ "rubin_objects": 18343,
+ "match_pairs": 26,
+ "matched_oids": 25,
+ "matched_cat_rows": 26,
+ "by_catalog": {
+  "gaia_yso": 18,
+  "known_yso": 8
+ }
+}

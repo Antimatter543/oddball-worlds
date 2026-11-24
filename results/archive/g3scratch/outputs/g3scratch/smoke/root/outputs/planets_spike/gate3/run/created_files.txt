@@ -1,0 +1,4 @@
+/home/antiraedus/Projects/oddball-worlds/.claude/worktrees/agent-a5f4fdd5e9d15402c/outputs/g3scratch/smoke/root/data/planets_spike/lc/tic67876100.npz
+/home/antiraedus/Projects/oddball-worlds/.claude/worktrees/agent-a5f4fdd5e9d15402c/outputs/g3scratch/smoke/root/outputs/planets_spike/vetting/sap/tic67876100.npz
+/home/antiraedus/Projects/oddball-worlds/.claude/worktrees/agent-a5f4fdd5e9d15402c/outputs/g3scratch/smoke/root/data/planets_spike/lc/tic470915920.npz
+/home/antiraedus/Projects/oddball-worlds/.claude/worktrees/agent-a5f4fdd5e9d15402c/outputs/g3scratch/smoke/root/outputs/planets_spike/vetting/sap/tic470915920.npz

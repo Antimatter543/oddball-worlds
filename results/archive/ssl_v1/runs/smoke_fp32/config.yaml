@@ -1,0 +1,30 @@
+train:
+  run_id: smoke_fp32
+  cache_dirs:
+  - /home/antiraedus/Projects/oddball-worlds/data/ml_cache/tess-spoc__s0032
+  seed: 0
+  batch_size: 256
+  lr: 0.0005
+  weight_decay: 0.05
+  warmup_frac: 0.03
+  max_epochs: 1
+  patience: 3
+  mask_ratio: 0.4
+  amp: false
+  common_gap_mask: false
+  drop_sap: false
+  val_max: 8000
+  max_steps_per_epoch: 60
+  overfit_rows: 0
+  augment: true
+model:
+  d_model: 128
+  n_layers: 10
+  n_heads: 8
+  ff_mult: 4
+  dropout: 0.05
+  n_patches: 80
+  patch: 16
+  in_ch: 4
+  sap_weight: 0.5
+  arch: transformer

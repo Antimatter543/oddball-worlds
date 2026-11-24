@@ -1,0 +1,2 @@
+{"id": "testreal-long-340487632", "tic": 340487632, "mode": "real", "seed": 0, "rot": "harm", "range": "long", "max_sig": 3, "mass": 0.218939, "radius": 0.248223, "kind": "far"}
+{"tic": 267320484, "mode": "real", "seed": 0, "range": "long", "max_sig": 1, "mass": 0.29285, "radius": 0.314172, "inj": {"rp": 1.5730213330057763, "P": 24.861130500571374, "t0": 1337.6793887555775, "b": 0.7607214437747839, "cell": 2}, "tag": "cell2", "id": "testinj2-000-267320484", "rot": "harm", "kind": "far"}
