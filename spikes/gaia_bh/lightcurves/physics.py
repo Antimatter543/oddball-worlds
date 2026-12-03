@@ -56,7 +56,9 @@ def radius_from_logg(m1, logg):
 
 def semi_major_axis_rsun(m_tot, period_d):
     """Relative orbit size a (Rsun) from Kepler's third law."""
-    return RSUN_PER_AU * (np.asarray(m_tot, float) * (np.asarray(period_d, float) / 365.25) ** 2) ** (1 / 3)
+    return RSUN_PER_AU * (
+        np.asarray(m_tot, float) * (np.asarray(period_d, float) / 365.25) ** 2
+    ) ** (1 / 3)
 
 
 def roche_lobe_frac(q_star):

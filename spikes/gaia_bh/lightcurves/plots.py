@@ -25,7 +25,13 @@ from common import SUB, T_PERI_ORIGIN_JD
 from lc_common import BTJD0, IMG, targets
 from series import LOADERS
 
-COL = {"gaia": "#3b6ea8", "tess": "#b5533c", "ztf": "#4a8c4a", "asas3": "#8a5aa8", "asassn": "#c08a2a"}
+COL = {
+    "gaia": "#3b6ea8",
+    "tess": "#b5533c",
+    "ztf": "#4a8c4a",
+    "asas3": "#8a5aa8",
+    "asassn": "#c08a2a",
+}
 
 
 def binned(ph, y, nb=40):

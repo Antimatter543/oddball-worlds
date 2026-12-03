@@ -130,3 +130,9 @@ def test_ellipsoidal_scaling_and_inverse():
     # a long, wide orbit predicts a negligible signal
     tiny, _, _ = ph.ellipsoidal_amp(1.0, 10.0, 1.0, 1000.0)
     assert tiny < 1e-6
+
+
+def test_trials_exist_for_periods_near_the_baseline():
+    tr = pg.trial_periods(745.0, 1950.0, n=100)
+    assert len(tr) == 100
+    assert not any(pg.same_period(p, 745.0, 1950.0, k=2.0) for p in tr)

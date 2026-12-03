@@ -81,13 +81,24 @@ def expected_ellipsoidal(row, src) -> dict:
     teff = row.teff_used if np.isfinite(row.teff_used) else teff
     logg = src.get("logg", np.nan)
     r_lum = float(ph.radius_from_lum(row.M_G0, teff)) if np.isfinite(row.M_G0) else np.nan
-    r_logg = float(ph.radius_from_logg(m1, logg)) if np.isfinite(m1) and np.isfinite(logg) else np.nan
+    r_logg = (
+        float(ph.radius_from_logg(m1, logg)) if np.isfinite(m1) and np.isfinite(logg) else np.nan
+    )
     out.update(R1_lum=r_lum, R1_logg=r_logg, teff=teff, logg=logg)
     # sanity: GSP-Phot logg of very cool / dusty stars can be wild; keep radii in 0.05-3000 Rsun
     r_lum = r_lum if np.isfinite(r_lum) and 0.05 < r_lum < 3000 else np.nan
     r_logg = r_logg if np.isfinite(r_logg) and 0.05 < r_logg < 3000 else np.nan
     out.update(R1_lum=r_lum, R1_logg=r_logg)
     r1 = r_lum if np.isfinite(r_lum) else r_logg
+    if (
+        not np.isfinite(r1)
+        and np.isfinite(m1)
+        and np.isfinite(row.M_G0)
+        and row.M_G0 > 8
+        and m1 < 0.7
+    ):
+        r1 = float(m1)  # cool dwarf outside the BC range: R ~ M for 0.1-0.7 Msun main sequence
+        out["R1_note"] = "R ~ M (M dwarf)"
     out["R1_used"] = r1
     if not (np.isfinite(m1) and np.isfinite(m2) and np.isfinite(r1)):
         out.update(pred_ell_mag=np.nan, pred_ell_peri_mag=np.nan, a_rsun=np.nan, fill=np.nan)
@@ -217,7 +228,11 @@ def summarise(row, srec: pd.DataFrame, ell: dict, cov: dict, blend: dict, cats: 
         out[f"det_{key}_surveys"] = ",".join(fams_det)
         out[f"testable_{key}_surveys"] = ",".join(fams_test)
         # best (smallest) 95% limit among testable series, and the largest detected amplitude
-        t_ = usable[usable[f"testable_{key}"].astype(bool)].dropna(subset=[f"ul95_{key}"]) if len(usable) else usable
+        t_ = (
+            usable[usable[f"testable_{key}"].astype(bool)].dropna(subset=[f"ul95_{key}"])
+            if len(usable)
+            else usable
+        )
         out[f"ul95_{key}_best_mag"] = float(t_[f"ul95_{key}"].min()) if len(t_) else np.nan
         out[f"ul95_{key}_best_survey"] = (t_.loc[t_[f"ul95_{key}"].idxmin(), "survey"] + "/"
                                           + t_.loc[t_[f"ul95_{key}"].idxmin(), "band"]) if len(t_) else ""  # fmt: skip
@@ -241,7 +256,9 @@ def summarise(row, srec: pd.DataFrame, ell: dict, cov: dict, blend: dict, cats: 
         out["ell_reach"] = "no prediction (no m1 or radius)"
     elif len(d_):
         amax = float(d_.amp_P2.max())
-        out["ell_reach"] = f"detected {amax * 1000:.0f} mmag vs predicted {pe * 1000:.2g} (x{amax / pe:.2g})"
+        out["ell_reach"] = (
+            f"detected {amax * 1000:.0f} mmag vs predicted {pe * 1000:.2g} (x{amax / pe:.2g})"
+        )
     elif not np.isfinite(ul):
         out["ell_reach"] = "no testable data at P/2"
     elif ul < pe:
@@ -267,7 +284,7 @@ def catalog_entries(source_id) -> dict:
             continue
         r = r.sort_values("sep_arcsec").iloc[0]
         vals = [str(r[c]) if c in r and str(r[c]) != "nan" else "-" for c in cols if c]
-        out[f"cat_{key}"] = " ".join(vals) + f" ({r.sep_arcsec:.1f}\")"
+        out[f"cat_{key}"] = " ".join(vals) + f' ({r.sep_arcsec:.1f}")'
     return out
 
 
@@ -312,8 +329,10 @@ def main(argv=None):
             for _, r in d_[d_.det_P].iterrows():  # unequal minima only where the P term is real
                 dd = [abs(((r.min1_phase * row.P_d - c) / row.P_d + 0.5) % 1 - 0.5) for c in tc]
                 k = int(np.argmin(dd))
-                lab.append(f"{r.survey}/{r.band}:{'star-behind' if k == 0 else 'star-in-front'}"
-                           f"({dd[k]:.3f})")
+                lab.append(
+                    f"{r.survey}/{r.band}:{'star-behind' if k == 0 else 'star-in-front'}"
+                    f"({dd[k]:.3f})"
+                )
             s_out["deeper_min_at"] = ",".join(lab)
         src_rows.append(s_out)
         series_rows.extend(srec.to_dict("records") if len(srec) else [])

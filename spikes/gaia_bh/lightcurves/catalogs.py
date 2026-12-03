@@ -1,14 +1,14 @@
 """Catalogue look-ups for the light-curve follow-up (VizieR, through the repo's mirror helper).
 
-  gaia_nb   Gaia DR3 sources within 60" (G <= 20), for blending: flux of neighbours inside one
-            and two TESS pixels (21", 42"), one ASAS-SN pixel (8") and the ASAS-SN / ASAS-3
-            photometric apertures (~16" / ~30-60"), and whether any neighbour is a Gaia DR3
-            variable (VarFlag = VARIABLE).
-  asassn_v  ASAS-SN catalogue of variable stars (II/366): class, period, amplitude.
-  acvs      ASAS Catalogue of Variable Stars (II/264): class and period.
-  atlas_v   ATLAS variable-star catalogue (J/AJ/156/241, dec > -30 only).
+gaia_nb   Gaia DR3 sources within 60" (G <= 20), for blending: flux of neighbours inside one
+          and two TESS pixels (21", 42"), one ASAS-SN pixel (8") and the ASAS-SN / ASAS-3
+          photometric apertures (~16" / ~30-60"), and whether any neighbour is a Gaia DR3
+          variable (VarFlag = VARIABLE).
+asassn_v  ASAS-SN catalogue of variable stars (II/366): class, period, amplitude.
+acvs      ASAS Catalogue of Variable Stars (II/264): class and period.
+atlas_v   ATLAS variable-star catalogue (J/AJ/156/241, dec > -30 only).
 
-    ODDBALL_DATA=... python -I spikes/gaia_bh/lightcurves/catalogs.py
+  ODDBALL_DATA=... python -I spikes/gaia_bh/lightcurves/catalogs.py
 """
 
 from __future__ import annotations
@@ -49,7 +49,9 @@ def run(keys=None, refresh=False):
         stars = pd.DataFrame({"tic": bh.source_id.astype("int64"), "ra": np.asarray(ra),
                               "dec": np.asarray(dec), "tmag": bh.phot_g_mean_mag})  # fmt: skip
         df = research.query_catalogue(f"lc_{key}", stars, refresh=refresh)
-        print(f"{key:9s} {cat:22s} {len(df):6d} rows {df.tic.nunique() if len(df) else 0:4d} sources")
+        print(
+            f"{key:9s} {cat:22s} {len(df):6d} rows {df.tic.nunique() if len(df) else 0:4d} sources"
+        )
         out[key] = df
     return out
 

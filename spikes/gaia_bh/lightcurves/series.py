@@ -80,7 +80,11 @@ def gaia(source_id) -> list[Series]:
             continue
         med = np.median(fl[good])
         y = np.where(good, -2.5 * np.log10(np.where(good, fl, 1) / med), np.nan)
-        dy = (1.0857 * d[ecol].to_numpy(float) / np.where(good, fl, np.nan)) if ecol else np.full_like(y, np.nan)
+        dy = (
+            (1.0857 * d[ecol].to_numpy(float) / np.where(good, fl, np.nan))
+            if ecol
+            else np.full_like(y, np.nan)
+        )
         s = _finish("gaia", band, t[good], y[good], dy[good], float(np.ptp(t[good])))
         if s:
             out.append(s)
@@ -120,7 +124,9 @@ def asas3(source_id) -> list[Series]:
         if len(g) < 10:
             continue
         aps = [k for k in range(5) if f"mag_{k}" in g]
-        best = min(aps, key=lambda k: robust_std(g[f"mag_{k}"]) if g[f"mag_{k}"].notna().sum() > 10 else 9)
+        best = min(
+            aps, key=lambda k: robust_std(g[f"mag_{k}"]) if g[f"mag_{k}"].notna().sum() > 10 else 9
+        )
         m = g[f"mag_{best}"].to_numpy(float)
         parts.append(pd.DataFrame({"t": g.hjd.to_numpy(float) + 2450000.0 - 2457000.0,
                                    "y": m - np.nanmedian(m), "dy": g[f"mer_{best}"].to_numpy(float),

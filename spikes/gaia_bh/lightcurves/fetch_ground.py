@@ -57,7 +57,11 @@ def _get(url, tries=3, timeout=120, **kw):
     err = None
     for k in range(tries):
         try:
-            r = S.get(url, timeout=timeout, **kw) if "data" not in kw else S.post(url, timeout=timeout, **kw)
+            r = (
+                S.get(url, timeout=timeout, **kw)
+                if "data" not in kw
+                else S.post(url, timeout=timeout, **kw)
+            )
             r.raise_for_status()
             return r
         except requests.RequestException as e:
@@ -155,7 +159,8 @@ def asas3(sid: int, ra: float, dec: float):
         return save_status("asas3", sid, "failed", error=repr(e)[:300])
     ids = re.findall(r">(\d{6}[+-]\d{4}\.\d)</a>\s+([\d.]+)\s+([\d.]+)\s+(\d+)", html)
     if not ids:
-        return save_status("asas3", sid, "no_coverage", note="catalogue query: no ASAS id in 15\"")
+        return save_status("asas3", sid, "no_coverage", note='catalogue query: no ASAS id in 15"')
+
     # nearest designation to the target (designations encode J2000 hhmmss+-ddmm.m, i.e. only
     # to ~6"), most observations on a tie
     def sep(d):

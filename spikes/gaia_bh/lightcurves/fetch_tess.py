@@ -71,7 +71,8 @@ def products_for(tic: int) -> pd.DataFrame:
     keep = prods.productFilename.str.endswith(("_lc.fits", "_llc.fits"))
     prods = prods[keep & (prods.productType == "SCIENCE")].copy()
     meta = o.assign(obsid_i=o.obsid.astype("int64")).set_index("obsid_i")[
-        ["provenance_name", "sequence_number", "t_exptime"]]
+        ["provenance_name", "sequence_number", "t_exptime"]
+    ]
     prods["obsid_i"] = prods.parent_obsid.astype("int64")
     prods = prods.join(meta, on="obsid_i", rsuffix="_o")
     return prods
@@ -86,8 +87,12 @@ def read_lc(data: bytes, product: str, sector: int) -> pd.DataFrame:
         out = {"time": np.asarray(d["TIME"], float)}
         if product == "QLP":
             out["flux"] = np.asarray(d["SAP_FLUX"], float)
-            out["flux_alt"] = np.asarray(d["KSPSAP_FLUX"], float) if "KSPSAP_FLUX" in names else np.nan
-            out["flux_err"] = np.asarray(d["KSPSAP_FLUX_ERR"], float) if "KSPSAP_FLUX_ERR" in names else np.nan
+            out["flux_alt"] = (
+                np.asarray(d["KSPSAP_FLUX"], float) if "KSPSAP_FLUX" in names else np.nan
+            )
+            out["flux_err"] = (
+                np.asarray(d["KSPSAP_FLUX_ERR"], float) if "KSPSAP_FLUX_ERR" in names else np.nan
+            )
         else:
             out["flux"] = np.asarray(d["PDCSAP_FLUX"], float)
             out["flux_alt"] = np.asarray(d["SAP_FLUX"], float)
@@ -108,7 +113,7 @@ def fetch_one(sid: int, ra: float, dec: float, gmag: float):
     except Exception as e:  # noqa: BLE001
         return save_status("tess", sid, "failed", error=f"TIC query: {e!r}"[:300])
     if best is None:
-        return save_status("tess", sid, "no_coverage", note="no TIC star within 3\"")
+        return save_status("tess", sid, "no_coverage", note='no TIC star within 3"')
     tic = int(best["ID"])
     info = {"tic": tic, "tic_sep_arcsec": float(best["dstArcSec"]), "tmag": float(best["Tmag"]),
             "tic_gaia": str(best.get("GAIA")), "n_tic_within_3arcsec": len(cone)}  # fmt: skip

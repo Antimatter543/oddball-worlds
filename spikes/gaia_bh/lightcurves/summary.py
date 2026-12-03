@@ -21,9 +21,8 @@ _H = Path(__file__).resolve().parent
 sys.path[:0] = [str(_H), str(_H.parent), str(_H.parents[2] / "src")]  # here, gaia_bh, src
 
 import pandas as pd
-from lc_common import OUT_CSV
-
 from common import OUT
+from lc_common import OUT_CSV
 
 
 def md(df: pd.DataFrame, index: bool = True) -> str:
@@ -52,12 +51,16 @@ def main():
         r["testable at P/2"] = s[s.testable_P2.astype(bool)].source_id.nunique()
         for lab, cols in (("orbit", ("det_P", "det_P2")), ("fake 1.37P", ("det_P_fakeA", "det_P2_fakeA")),
                           ("fake 0.73P", ("det_P_fakeB", "det_P2_fakeB"))):  # fmt: skip
-            n1 = pd.concat([nsurv(s, c) for c in cols], axis=1).max(axis=1) if len(s) else pd.Series(dtype=float)
+            n1 = (
+                pd.concat([nsurv(s, c) for c in cols], axis=1).max(axis=1)
+                if len(s)
+                else pd.Series(dtype=float)
+            )
             r[f"{lab}: P or P/2 in >=1 survey"] = int((n1 >= 1).sum())
             r[f"{lab}: in >=2 surveys"] = int((n1 >= 2).sum())
-        tp = s[s.testable_P.astype(bool)]
-        r["dip >= 5 sigma at P"] = tp[tp.dip_z >= 5].source_id.nunique()
-        r["ellipsoidal within reach"] = int(gs.ell_reach.astype(str).str.startswith(("data reach", "detected")).sum())
+        r["ellipsoidal within reach"] = int(
+            gs.ell_reach.astype(str).str.startswith(("data reach", "detected")).sum()
+        )
         rows.append(r)
     t = pd.DataFrame(rows).set_index("grade").T
     print(md(t))
@@ -67,12 +70,60 @@ def main():
         c = src.groupby("grade")[f"cov_{sv}"].value_counts().unstack(fill_value=0)
         c.insert(0, "survey", sv)
         cov.append(c.reset_index())
-    print(md(pd.concat(cov).fillna(0).astype({c: int for c in ('covered', 'no_coverage', 'failed', 'skipped') if c in pd.concat(cov)}, errors='ignore'), index=False))
+    print(
+        md(
+            pd.concat(cov)
+            .fillna(0)
+            .astype(
+                {
+                    c: int
+                    for c in ("covered", "no_coverage", "failed", "skipped")
+                    if c in pd.concat(cov)
+                },
+                errors="ignore",
+            ),
+            index=False,
+        )
+    )
     print()
     g3 = src[src.grade == 3].copy()
-    g3["sig"] = g3.det_P_surveys.fillna("").str.len().gt(0) | g3.det_P2_surveys.fillna("").str.len().gt(0)
-    print(md(g3.groupby("refute_reason").agg(rows=("label", "size"), orbital_signal=("sig", "sum"))))
+    g3["sig"] = g3.det_P_surveys.fillna("").str.len().gt(0) | g3.det_P2_surveys.fillna(
+        ""
+    ).str.len().gt(0)
+    print(
+        md(g3.groupby("refute_reason").agg(rows=("label", "size"), orbital_signal=("sig", "sum")))
+    )
+
+
+def grade2_table():
+    """Per-candidate Markdown table for the write-up (needs ``verdicts.py`` run first)."""
+    import numpy as np
+
+    d = pd.read_csv(OUT_CSV)
+    d = d[d.grade == 2].sort_values("label")
+
+    def mm(x):
+        return (
+            "-" if not np.isfinite(x) else (f"{x * 1000:.2g}" if x >= 1e-4 else f"{x * 1000:.0e}")
+        )
+
+    def det(x):
+        return x.replace("; ", ", ") if isinstance(x, str) else "-"
+
+    rows = []
+    for r in d.itertuples():
+        has2 = isinstance(r.amp_P2_det_mag, str)
+        rows.append({"BHOI": r.label.replace("Gaia-BHOI-", ""), "P (d)": f"{r.P_orb_d:.4g}",
+                     "light curves": r.surveys_with_data, "at P (mmag)": det(r.amp_P_det_mag),
+                     "at P/2 (mmag)": det(r.amp_P2_det_mag),
+                     "P/2 limit (mmag)": "-" if has2 else mm(r.ul95_P2_best_mag),
+                     "predicted (mmag)": mm(r.pred_ell_mag),
+                     "first look": r.first_look, "light-curve verdict": r.lc_verdict})  # fmt: skip
+    print(md(pd.DataFrame(rows), index=False))
 
 
 if __name__ == "__main__":
-    main()
+    if "--grade2" in sys.argv:
+        grade2_table()
+    else:
+        main()

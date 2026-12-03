@@ -186,7 +186,9 @@ def harmonic_fit(t, y, period, w=None, nharm=2):
         amp.append(A)
         if A > 0:
             g = np.array([a / A, b / A])
-            err.append(float(np.sqrt(max(g @ cov[1 + 2 * k : 3 + 2 * k, 1 + 2 * k : 3 + 2 * k] @ g, 0))))
+            err.append(
+                float(np.sqrt(max(g @ cov[1 + 2 * k : 3 + 2 * k, 1 + 2 * k : 3 + 2 * k] @ g, 0)))
+            )
         else:
             err.append(float(np.sqrt(cov[1 + 2 * k, 1 + 2 * k])))
         # a cos(kx) + b sin(kx) = A cos(k x - phi), phi = atan2(b, a); max magnitude at k x = phi
@@ -207,13 +209,24 @@ def trial_periods(period, span, n=300, lo=1 / 1.6, hi=1.6, rng=None, exclude=Non
         p = period * np.exp(rng.uniform(np.log(lo), np.log(hi)))
         if all(not same_period(p, a, span, k=2.0) for a in avoid):
             out.append(p)
+    if len(out) < n // 3:
+        # long periods: P/1.6 ... 1.6 P lies inside P's own resolution element, so compare with
+        # the neighbouring independent frequencies instead, f +- (2 ... 8) / span
+        f0, out, tries = 1.0 / period, [], 0
+        while len(out) < n and tries < 50 * n:
+            tries += 1
+            f = f0 + rng.choice([-1.0, 1.0]) * rng.uniform(2.0, 8.0) / span
+            if f > 1.0 / (3 * span) and all(not same_period(1 / f, a, span, k=2.0) for a in avoid):
+                out.append(1.0 / f)
     return np.array(out)
 
 
-def orbital_test(t, y, period, w=None, n_trials=300, rng=None):
+def orbital_test(t, y, period, w=None, n_trials=300, rng=None, min_cycles=3.0):
     """Amplitude at P (harmonic 1) and at P/2 (harmonic 2) with empirical significance and 95%
     upper limits from comparison periods. ``testable_P`` / ``testable_P2`` say whether the data
-    span at least 1.5 cycles of P and P/2."""
+    span at least ``min_cycles`` cycles of P and of P/2. Three cycles by default: with fewer,
+    slow red-noise wanders and trends pass the comparison test far too often (measured on the
+    fake-period control: 1.5 cycles gave two-survey false detections, 3 gave none)."""
     t = np.asarray(t, float)
     span = float(np.ptp(t))
     fit = harmonic_fit(t, y, period, w)
@@ -230,8 +243,8 @@ def orbital_test(t, y, period, w=None, n_trials=300, rng=None):
     out = {"amp_P": fit["amp"][0], "amp_P_err": fit["amp_err"][0],
            "amp_P2": fit["amp"][1], "amp_P2_err": fit["amp_err"][1],
            "phase_maxmag_P": fit["phase_max_mag"][0], "phase_maxmag_P2": fit["phase_max_mag"][1],
-           "n_trials": len(trials), "testable_P": span >= 1.5 * period,
-           "testable_P2": span >= 0.75 * period}  # fmt: skip
+           "n_trials": len(trials), "testable_P": span >= min_cycles * period,
+           "testable_P2": span >= min_cycles * period / 2}  # fmt: skip
     for key, obs, arr in (("P", fit["amp"][0], a1), ("P2", fit["amp"][1], a2)):
         if len(arr):
             out[f"p_emp_{key}"] = float((np.sum(arr >= obs) + 1) / (len(arr) + 1))
