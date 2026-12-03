@@ -15,6 +15,8 @@ mass_cov = pytest.importorskip("mass_cov")
 rvs = pytest.importorskip("rv_standout")
 mc = pytest.importorskip("make_candidates")
 ups = pytest.importorskip("upscatter")
+uvc = pytest.importorskip("uv_check")
+lmh = pytest.importorskip("lit_muellerhorn")
 from orbit import fit_amplitude, k1_from_masses, rv_shape
 from test_refit import synthetic
 
@@ -121,3 +123,19 @@ def test_upscatter_probability():
     assert ups.upscatter_prob(1.35, 0.20) == pytest.approx(0.119, abs=0.002)
     assert ups.upscatter_prob(1.0, 0.05) < 1e-9
     assert ups.log_width(np.exp(-0.1), np.exp(0.1)) == pytest.approx(0.1)
+
+
+def test_vizier_tsv_parser_skips_comments_units_and_dashes():
+    txt = "#comment\n#Title: x\n\nGaiaDR3\tfitcpMass\n \tMsun\n---\t---\n123\t1.36\n456\t\n"
+    d = lmh.parse_tsv(txt)
+    assert list(d.GaiaDR3) == [123, 456]
+    assert d.fitcpMass.iloc[0] == pytest.approx(1.36)
+    assert np.isnan(d.fitcpMass.iloc[1])
+    assert lmh.parse_tsv("#only comments\n").empty
+
+
+def test_uv_cone_position_moves_with_proper_motion():
+    r = pd.Series({"ra": 10.0, "dec": 60.0, "pmra": 1000.0, "pmdec": -1000.0})
+    ra, dec = uvc.at_epoch(r, 2007.5)  # 10 yr before 2017.5: 10 arcsec in each direction
+    assert dec - 60.0 == pytest.approx(10 / 3600)
+    assert (ra - 10.0) * np.cos(np.radians(60.0)) == pytest.approx(-10 / 3600)
