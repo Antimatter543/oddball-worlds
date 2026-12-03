@@ -19,7 +19,7 @@ import io
 import json
 import threading
 from concurrent.futures import ThreadPoolExecutor
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 
 import pandas as pd
@@ -96,7 +96,7 @@ class HttpFile(io.RawIOBase):
         return len(data)
 
 
-@lru_cache(maxsize=None)
+@cache
 def file_index(product: str) -> pd.DataFrame:
     """Every data file of a product (e.g. ``"Spectroscopy/RvsEpochParametersSingle"`` or
     ``"GaiaSource"``) with its size and region, from the bucket's ``_data_file_sizes.txt``."""
@@ -134,6 +134,7 @@ def read_sources(product: str, source_ids, columns=None, id_col="source_id",
             log(f"  {product}: no region file for {s} (region digits {region_digits(s)[:6]}..)")
         for k in hits.key:
             by_key.setdefault(k, []).append(s)
+
     def one(item):
         key, ids = item
         size = int(idx.loc[idx.key == key, "size"].iloc[0])

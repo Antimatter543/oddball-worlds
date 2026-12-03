@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from oddball.common.paths import data_root  # noqa: E402
+from oddball.common.paths import data_root
 
 DR4 = data_root() / "gaia_dr4"
 BH_FILE = DR4 / "bh_two_body_orbit" / "BhTwoBodyOrbit.parquet"

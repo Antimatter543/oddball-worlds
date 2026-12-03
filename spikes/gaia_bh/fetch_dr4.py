@@ -17,8 +17,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[1] / "src"))
 
-from bucket import BYTES, cached_rows  # noqa: E402
-from common import bh_table  # noqa: E402
+from bucket import BYTES, cached_rows
+from common import bh_table
 
 PRODUCTS = {
     "GaiaSource": ["source_id", "ref_epoch", "ra", "dec", "parallax", "parallax_error", "pmra",

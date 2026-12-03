@@ -7,7 +7,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from orbit import (  # noqa: E402
+from orbit import (
     eccentric_anomaly,
     fit_amplitude,
     k1_from_astrometry,
