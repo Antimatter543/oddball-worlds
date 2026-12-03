@@ -10,8 +10,17 @@ Code: `spikes/gaia_bh/`. Table: `results/gaia_bh/gaia_bh_evidence.csv` (126 rows
 source, 109 columns, ~80 kB). Gaia epoch RVs used in the fits: `outputs/gaia_bh/rv_epochs.parquet`
 (not committed). Raw downloads: `<data>/gaia_dr4/` (~150 MB on disk).
 
+**Updates, same day (2026-12-03).** Two follow-ups change some verdicts below; this file is left as
+first written apart from this note and one correction.
+- [`gaia_bh_099.md`](gaia_bh_099.md): the orbit of BHOI-099 refitted from DR4's per-visit astrometry,
+  what the paper says about it, and a blended-neighbour check.
+- [`gaia_bh_lightcurves.md`](gaia_bh_lightcurves.md): light curves for the grade-2 rows. BHOI-108 is a
+  tidally stretched star, 065 moves from "weakly supports" to "in conflict", and 111 is at least a triple.
+- Correction: 099 is the nearest *grade-2* row, not the nearest candidate overall. Gaia BH21 (grade 1,
+  ~200 pc) is nearer.
+
 **In brief.**
-- **Nearest candidate (5476577876477650944, Gaia-BHOI-099, 210 pc).** The visible star is an
+- **Nearest uncertain (grade-2) candidate (5476577876477650944, Gaia-BHOI-099, 210 pc).** The visible star is an
   ordinary M4-ish red dwarf, not a white dwarf.
   - If the Gaia orbit is right, the companion has a mass of 2.0–3.6 Msun (16th–84th percentile)
     and gives no light. A normal star that heavy would be ~2,400–24,000 times brighter than the
@@ -197,7 +206,7 @@ tentative parallax bias correction moves R by 15–35%. The in-fit AstroSpectroS
 1.08–1.16 with the correction and 0.85–0.95 without it. So the ~10% "excess" in those ratios
 cannot be read as companion light.
 
-## The nearest candidate: Gaia DR4 5476577876477650944 (Gaia-BHOI-099)
+## The nearest uncertain candidate: Gaia DR4 5476577876477650944 (Gaia-BHOI-099)
 
 - **Orbit (DR4, Orbital solution, astrometry only).**
   - P = 101.18 d, e = 0.28, inclination 145±11 deg
