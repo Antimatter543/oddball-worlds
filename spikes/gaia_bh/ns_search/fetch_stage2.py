@@ -45,6 +45,8 @@ PRODUCTS = {
                        "astro_scanangle_ampl35_over_error", "astro_scanangle_sig35",
                        "phot_g_scanangle_ampl24_over_error"],
     "Source_environment/GaiaSourceEnvironment": None,
+    # DR4 line-integral RV orbits (Bashi et al., arXiv:2612.02782); added 2026-12-04
+    "Spectroscopy/RvsTwoBodyOrbit": None,
 }  # fmt: skip
 
 

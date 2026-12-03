@@ -39,6 +39,8 @@ Mass columns (all for a dark companion, Msun, percentiles 16-50-84):
                    (``mass_cov.py``), draws in Thiele-Innes space (refit sources only).
 * ``refit_boot_m2_*`` bootstrap of the per-visit refit (``refit.py``; a stability check: its
                    centre sits a few % high because resampled a0 is biased upwards).
+* ``rvs_li_*``     DR4's line-integral RV orbit (``rvs_two_body_orbit``), where it exists; K
+                   over the dark-companion prediction in ``rvs_li_k_over_pred``.
 * ``rv_k_m2_*``    from the Gaia epoch-RV amplitude K, P, e, the astrometric inclination and
                    m1, without the parallax or a0 (``rv_standout.py``; where run).
 
@@ -67,7 +69,7 @@ sys.path.insert(0, str(HERE.parent / "deepdive_099"))
 
 import numpy as np
 import pandas as pd
-from common import OUT, RESULTS
+from common import OUT, RESULTS, SUB
 from pileup import excess
 from upscatter import S_MAX, log_width
 
@@ -187,7 +189,7 @@ def main():
                "in_shahaf24_table": r.in_shahaf24_wd_table,
                "dr3_solution_type": r.dr3_solution_type, "dr3_period_d": r.dr3_period_d,
                "dr3_a0_mas": r.dr3_a0_mas, "dr3_k1_kms": r.dr3_k1_kms,
-               "hard_exclusion": r.hard_exclusion}  # fmt: skip
+               "k1_pred_dark": r.k1_pred, "hard_exclusion": r.hard_exclusion}  # fmt: skip
         rec.update(refit_summary(r.source_id, r.period, r.solution_type))
         s = lc.get(str(r.source_id))
         if s:
@@ -216,6 +218,17 @@ def main():
                                 "m2cov_p84": "m2_cov_p84", "m2cov_frac_lt_1p4": "m2_cov_frac_lt_1p4"})  # fmt: skip
         c = c.merge(cv[["source_id", "m2_cov_p16", "m2_cov_p50", "m2_cov_p84",
                         "m2_cov_frac_lt_1p4"]], on="source_id", how="left")  # fmt: skip
+    # DR4's line-integral RV orbits (rvs_two_body_orbit, Bashi et al. arXiv:2612.02782): K from
+    # the RVS cross-correlation functions summed along the orbit; same spectra as the epoch RVs,
+    # different method. Fetched with bucket.cached_rows(..., tag="ns_s5") (verification pass).
+    li_f = SUB / "RvsTwoBodyOrbit__ns_s5.parquet"
+    if li_f.exists():
+        li = pd.read_parquet(li_f).rename(columns={
+            "semi_amplitude_primary": "rvs_li_k", "semi_amplitude_primary_error": "rvs_li_k_err",
+            "period": "rvs_li_period", "eccentricity": "rvs_li_ecc"})  # fmt: skip
+        c = c.merge(li[["source_id", "rvs_li_k", "rvs_li_k_err", "rvs_li_period", "rvs_li_ecc"]],
+                    on="source_id", how="left")  # fmt: skip
+        c["rvs_li_k_over_pred"] = c.rvs_li_k / c.k1_pred_dark
     rvk = []
     for f in sorted(OUTD.glob("rv_standout_*.json")):
         j = json.loads(f.read_text())["mass_from_K"]
