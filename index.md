@@ -71,7 +71,49 @@ What we added is a second opinion on the orbit:
 The test that would settle it is a series of spectra from a large telescope: the orbit predicts the red
 dwarf's speed should swing by about 36 km/s.
 
-## How far to trust this
+## A separate search: ten possible neutron stars, none confirmed
+
+*Added 4 December 2026. Nothing here is a discovery.*
+
+Gaia's black-hole table stops at heavy companions. We ran our own search of the DR4 orbit tables for
+ordinary small stars circling something dark of 1.4 to 5 solar masses, the range of neutron stars. From
+about 4 million stars with a companion-mass estimate the search kept 104, and 10 after refitting orbits from Gaia's individual
+measurements. A second pass the next day tried to break the list; it demoted two and removed none.
+
+| Tier | Count | Meaning |
+|---|---|---|
+| A | 3 | passed every test we could run from Gaia data |
+| B | 4 | one named doubt each |
+| C | 3 | a test fails, or Gaia's own mass is below 1.4 |
+
+**The strongest: Gaia DR4 6687541573416724608**, 354 parsecs (about 1,150 light-years) away. A Sun-like
+star circles something dark of about 1.5 to 1.7 solar masses every 3.5 years on a very stretched orbit.
+Gaia measured the star's speed 39 times, and those measurements were not used to fit the orbit. They follow
+the curve the orbit predicts, with nothing adjusted except the star's average speed.
+
+![Speed measurements of 6687541573416724608 against the predicted curve](img/gaia_ns_rv_6687541573416724608.png)
+
+What limits this:
+
+- **It is not unseen.** Gaia's previous release already had an orbit for this star, and a 2026 catalogue
+  of about 40,700 possible dark-companion hosts (Mueller-Horn et al.) includes it, with a weak, unflagged
+  entry. We found it in no list that singles it out as a neutron-star candidate.
+- **A white dwarf is not ruled out for any of the ten.** The masses sit just above the heaviest white
+  dwarfs. Ultraviolet data show no excess, but that only excludes a hot white dwarf, and a heavy one cools
+  quickly.
+- **Nine of the ten rest on Gaia's position measurements alone.** About a quarter of similar candidates
+  from the previous release turned out to be spurious on follow-up.
+- **Lighter companions are far more common**, so some get measured too heavy by chance. We estimate this
+  explains about one in six of the precisely measured candidates, and more of the rest.
+- **The literature check has gaps.** One paper database needs an account and was not searched.
+
+The test that would settle the strongest one is a series of spectra over a few years from the southern
+hemisphere. The star is bright enough (magnitude 12.1) for a small professional telescope.
+
+[Full write-up, all ten candidates and the verification pass](gaia_ns_search.md) ·
+[table (CSV)](gaia_ns_candidates.csv)
+
+## How far to trust the black-hole checks
 
 **With care, and we measured why.** We ran every check on Gaia's 26 solid rows and 71 refuted rows too.
 
@@ -92,6 +134,7 @@ literature was searched by title only.
 - [First look: catalogue evidence for every candidate](gaia_bh.md)
 - [BHOI-099: orbit refit, the paper, and the neighbour check](gaia_bh_099.md)
 - [Light curves for the uncertain candidates](gaia_bh_lightcurves.md)
+- [The neutron-star search and its verification](gaia_ns_search.md)
 - Tables: [catalogue evidence (CSV)](gaia_bh_evidence.csv), [light-curve verdicts (CSV)](gaia_bh_lightcurves.csv)
 - Project: [oddball-worlds on GitHub](https://github.com/Antimatter543/oddball-worlds)
 

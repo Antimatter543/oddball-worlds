@@ -1,0 +1,863 @@
+# Gaia DR4: dark 1.4–5 solar-mass companions to low-mass stars (a first-pass neutron-star search)
+
+Status: **first pass, one session, 2026-12-03.** A search of Gaia DR4's binary-star tables for
+normal low-mass stars that orbit something heavier than ~1.4 solar masses (Msun) that gives no
+light: a neutron star, or a "mass-gap" object up to ~5 Msun. The template is Gaia-BHOI-099
+(DR4 5476577876477650944), a 0.17 Msun red dwarf with a ~2–3.6 Msun dark companion
+([`gaia_bh_099.md`](gaia_bh_099.md)). DR4's black-hole table (126 rows) is excluded.
+**Nothing here is a discovery claim.** Every candidate below is an orbit fitted by Gaia that
+needs spectra (radial velocities over a year or more) before anyone should call it a neutron star.
+
+**Checked again on 2026-12-04** (section "Verification, 4 Dec 2026" at the end). Changes: one
+candidate moved from B to C (DR4's own mass for it is below 1.4 Msun), one moved from A to B (its
+mass is too uncertain), two literature citations were described wrongly and are corrected, the
+mass columns are now labelled by method, and one missed catalogue (Mueller-Horn et al. 2026)
+turns out to list the top candidate, unflagged. UV and infrared photometry show no excess, which
+rules out only a hot white dwarf. The shortlist below is the corrected one.
+
+Code: `spikes/gaia_bh/ns_search/`. Tables: `results/gaia_bh/gaia_ns_candidates.csv` (104 rows, one
+per source that reached the last catalogue step, with tier and reason),
+`results/gaia_bh/gaia_ns_recovery.csv` (where each known object drops out),
+`results/gaia_bh/ns_literature_lists.csv` (the published lists checked against). Intermediate
+outputs: `outputs/gaia_bh/ns_search/` (not committed). Downloads: `<data>/gaia_dr4/ns_search/`
+(1.5 GB on disk: the DR4 orbit and mass tables, per-visit astrometry, light curves).
+
+## The shortlist
+
+| Tier | DR4 source_id | dist (pc) | G | P (d) | e | m1 (Msun) | dark m2 (Msun), the quoted value | DR4's own m2 | refit bootstrap m2 (stability check) | significance | biggest doubt |
+|---|---|---:|---:|---:|---:|---|---|---|---|---:|---|
+| A | 6687541573416724608 | 354 | 12.1 | 1267 | 0.79 | 0.95 (0.88–1.04) | 1.51–1.58–1.66 | 1.51–1.58–1.65 | 1.50–1.58–1.67 | 67 | ~1.5 Msun: a 1.3 Msun white dwarf needs a ~13% overestimate; the mass from the RV swing alone (no parallax) is 1.32–1.50–1.70; already in Mueller-Horn et al. 2026's DR3 catalogue (unflagged) |
+| A | 3723361785181985280 | 697 | 15.4 | 648 | 0.27 | 0.74 (0.72–0.75) | 1.59–1.68–1.77 | 1.59–1.68–1.78 | 1.61–1.69–1.76 | 52 | no RV check possible (G 15.4); mild photometric variability |
+| A | 5256040690352632064 | 1714 | 15.7 | 776 | 0.43 | 1.01 (0.85–1.03) | 1.56–1.74–1.95 | 1.60–1.78–2.00 | 1.57–1.78–1.98 | 27 | 1.7 kpc: parallax 0.52 mas, mass rests on it; 3.4% of mass draws < 1.4 |
+| B | 1826472402163269120 | 1400 | 16.1 | 975 | 0.54 | 0.95 (0.86–1.02) | 1.51–1.69–1.89 | 1.50–1.68–1.89 | 1.54–1.71–1.90 | 25 | G 20.0 star 1.46" away, with a similar parallax (perhaps a wide companion) |
+| B | 5805568321200905728 | 1133 | 14.7 | 1224 | 0.71 | 1.05 (0.97–1.13) | 1.57–1.71–1.86 | 1.57–1.72–1.87 | 1.59–1.75–2.14 | 25 | scan-angle residual signal 5.2 sigma |
+| B | 4483329000943305344 | 2256 | 16.2 | 734 | 0.56 | 1.15 (1.07–1.22) | 1.86–2.27–2.77 | 1.87–2.27–2.81 | 1.96–2.35–2.86 | 16 | was A. Mass too uncertain (±20%): at this precision, lighter companions measured high can explain as many sources as pass the cut |
+| B | 1339962382546739072 | 1143 | 17.3 | 787 | 0.63 | 0.74 (0.72–0.76) | 1.77–2.10–2.55 | 1.78–2.11–2.55 | 1.91–2.24–2.94 | 14 | significance 14.4; mass too uncertain (±18%), as for 4483329000943305344 |
+| C | 1850894135919411840 | 548 | 12.8 | 1720 | 0.60 | 1.11 (1.02–1.20) | 1.50–1.56–1.62 | **1.20–1.39–1.59** | 1.52–1.57–1.63 | 243 | was B. DR4's own mass, which uses its RV swing, is below 1.4 at the median; P 1720 d against a 1844-d span |
+| C | 1319279645410447744 | 1427 | 16.9 | 1716 | 0.49 | 0.74 (0.72–0.77) | 1.84–2.14–2.51 | 1.87–2.13–2.47 | 1.93–2.15–2.41 | 25 | period not pinned: 62% of bootstrap at P, dropping one year moves it to 2206 or 3947 d; scan-angle 6.7 sigma |
+| C | 2820326936759269760 | 457 | 18.8 | 1048 | 0.50 | 0.29 (0.27–0.29) | 1.57–1.95–2.46 | 1.53–1.94–2.51 | 1.68–2.24–3.36 | 17 | bootstrap a0 scatters beyond the published error (84th pct 6.19 vs 5.04 ± 0.30 mas); G 18.8, 53 transits |
+
+All masses are 16th–50th–84th percentiles for a dark companion, in solar masses. "The quoted
+value" is the catalogue Monte Carlo (CSV columns `m2_cat_*`): DR4's published `a0`, parallax and
+period with their errors. "DR4's own m2" is DR4's `nss_masses` table (`dr4_m2_*`). The refit
+bootstrap (`refit_boot_m2_*`) is a check that the orbit is stable; it runs a few per cent high for
+the faint stars, for the reason given under "Verification" (check 1).
+
+![Dark-companion mass against visible-star mass](img/gaia_ns_m1m2.png)
+
+Grey: every DR4 astrometric orbit around a star with a dark-companion mass estimate (16th percentile). Green: El-Badry et al.'s DR3 neutron-star candidates, at their DR4 values. Purple: the DR4 black-hole table. The shortlist sits at the top edge of the El-Badry population (heavier companions), not in a new region, except 2820326936759269760 (tier C, m1 0.29, far left), which sits near BHOI-099's corner of the plot.
+
+How much to trust this:
+- **Tier A** means the orbit survived every test I could run from Gaia data alone (below), the
+  companion is heavier than 1.4 Msun at the 16th percentile in every mass estimate, the mass is
+  precise enough that lighter companions measured high are an unlikely explanation, and I found
+  it in none of the published lists I checked. That makes it worth a spectrum. It does not make
+  it a neutron star.
+- The strongest single piece of evidence in the whole search is for **6687541573416724608**:
+  Gaia's own spectra (39 epochs, never used in its astrometric orbit) follow the velocity curve
+  that the astrometric orbit predicts for a dark companion, with nothing fitted except the
+  star's mean velocity: χ² 41.8 for 38 degrees of freedom
+  ([figure](img/gaia_ns_rv_6687541573416724608.png)). The fitted swing is 21.1 ± 1.5 km/s
+  against 21.7 predicted. Gaia DR3 had already fitted a joint astrometric + spectroscopic orbit
+  to it (P 1125 d, K 23.3 km/s). I found it in none of the neutron-star lists, but it is not
+  "new" in the sense of unseen: it has been in the DR3 catalogue since 2022.
+- The weak point common to all of them is the mass: the lower ends (1.4–1.6 Msun) overlap the
+  heaviest white dwarfs (up to ~1.35 Msun) by one to two standard deviations. Companions of
+  1.0–1.4 Msun are far more common than heavier ones, so some of them get measured above the
+  cut. A rough count says this explains about one in six of the precise selections and all of
+  the imprecise ones (Verification, check 6). A dark companion
+  of ~1.5 Msun is the classic neutron-star mass, but also the place where a massive white dwarf
+  with a slightly overestimated orbit, or a white dwarf plus a faint red dwarf, hide.
+- Apart from 6687541573416724608, the A and B candidates rest on Gaia DR4 astrometry alone: the
+  same transits give the orbit, the parallax and the refit. My tests show the orbit is a stable
+  fit to those transits. They cannot rule out a systematic error shared by all of them. For
+  scale: El-Badry et al. followed up DR3 candidates selected in a similar way and found about a
+  quarter spurious. Expect losses of that order here too, more in tier B and C.
+- Tier B: the refit passes but there is one named doubt. Tier C: a refit test fails, or DR4's
+  own mass is below 1.4. Both are listed because they are the next-best targets, not because I
+  believe them.
+
+## Terms used
+
+- **Astrometric orbit.** Gaia measures positions on the sky. A star with an unseen companion
+  traces a small ellipse around the pair's centre of mass. The size of that ellipse in
+  milliarcseconds (mas) is `a0`, the photocentre semi-major axis. Divided by the parallax it
+  gives the ellipse in astronomical units (AU).
+- **Mass function.** From `a0`, parallax and period P alone: f = (a0/parallax)³ / P² (AU, years,
+  Msun). If the companion gives no light, f = m2³ / (m1 + m2)², so with the visible star's mass
+  m1 one gets the companion mass m2. If the companion gives light, the photocentre moves less,
+  so this m2 is a *lower* limit only in the dark case; a luminous companion lowers `a0`.
+- **AMRF** (astrometric mass-ratio function, Shahaf et al. 2019): `a0` scaled by m1 and P. Its
+  value says whether a main-sequence companion, or even a pair of main-sequence stars (a hidden
+  inner binary, i.e. a triple), could produce the wobble given how much light they would add.
+  "Class III" means neither can: the companion is too heavy for its light.
+- **Significance.** `a0` divided by its error. DR4 calls an orbit "Orbital" above 5.
+- **Scan law.** Gaia spins and precesses with fixed periods. Spurious orbits (from a partly
+  resolved neighbour, for example) tend to come out at periods tied to that pattern
+  (about 42, 47, 62, 75, 91 days, half and one year).
+- **Tiers** (A–E, X) are defined under "Tiers" below.
+
+## What was done, in order
+
+1. **Prior art** (literature checked on 2026-12-03; details below).
+2. **Catalogue selection** from DR4 `nss_masses` + `nss_two_body_orbit` (and their `_supp`
+   tables), 4.06 million sources with astrometric masses → 129 sources (104 outside the BH
+   table). Counts per step below.
+3. **Recovery tests** on BHOI-099, El-Badry et al.'s 21 DR3 neutron-star candidates, Andrews et
+   al.'s 24, Bashi et al.'s 41 DR4 dark systems and the 26 solid DR4 black holes.
+4. **Catalogue vetting** of the 104 (colour-magnitude position, light test, image flags,
+   scan-angle test, period pile-ups, Gaia epoch RVs, DR3 orbits, SIMBAD and published lists).
+5. **Orbit refits** from DR4's per-visit astrometry for 10 sources (the cap), each with a global
+   period search, white-noise and scan-angle injections, a drop-one-year jackknife, a 200-sample
+   bootstrap and a toy blend model. Plus Gaia light curves and DR4 neighbours for the same 10.
+
+## Prior art (checked 2026-12-03)
+
+- **No dedicated DR4 neutron-star candidate list exists yet**, and the DR4 binary-star overview
+  paper is not on arXiv. The DR4 documentation (data model, chapter 11.9 on masses) was read
+  directly.
+- **Bashi, Mazeh, Faigler et al. (arXiv:2612.02782, 1 Dec 2026)** is the closest DR4 list. It
+  measures RV amplitudes by adding up Gaia's spectral cross-correlation functions along the RV
+  curve that each astrometric orbit predicts (a "line-integral" analysis; corrected on
+  2026-12-04, the first version said "line-profile RVs"). Its 41 "dark, high mass-function"
+  systems (K within 20% of the astrometric prediction, f(M)/sin³i ≥ 1.46 Msun, the 99th
+  percentile of its sample) include Gaia BH1–3. **None of my shortlist is in it, but none could
+  be:** f(M)/sin³i ≥ 1.46 means a companion of about 2.7 Msun or more around a 1 Msun star.
+  The shortlist's values are 0.54–1.18, except 2820326936759269760 (1.48), which at G 18.8 is
+  far too faint for Gaia's spectrometer. Its full catalogue (`rvs_two_body_orbit`, bright stars
+  only) does have rows for 6687541573416724608 and 1850894135919411840; they are used below.
+- **El-Badry et al. 2024 (arXiv:2405.00089)**: 21 DR3 neutron-star candidates with RV-confirmed
+  orbits, P 189–1046 d, m2 1.26–1.90, around G/K dwarfs. They found about a quarter of DR3
+  candidates with good flags spurious. Their 60 followed-up targets (including rejections) were
+  also checked.
+- **Shahaf et al. 2023 (arXiv:2209.00828)**: 177 DR3 AMRF class-III systems (101 labelled white
+  dwarf, 68 neutron star, 8 black hole) and **Shahaf et al. 2024 (arXiv:2309.15143)**: 9,786 DR3
+  systems with a non-luminous (mostly white-dwarf) companion.
+- **Andrews et al. 2022 (arXiv:2207.00680)**: 24 DR3 systems with P(m2 > 1.4) ≥ 95%.
+- **Nelemans et al. (arXiv:2611.36976)**: DR3 white-dwarf primaries; two white dwarf + neutron
+  star candidates. (Pallathadka, arXiv:2612.03980, was listed here as a checked list. It is a
+  theory paper on dark companions of extremely-low-mass white dwarfs, does not use DR4 and has
+  no source list, so nothing was or could be cross-matched against it. Corrected 2026-12-04.)
+- **Mueller-Horn et al. 2026 (A&A 709, A62; VizieR J/A+A/709/A62)**, added 2026-12-04: ~40,700
+  DR3 stars (red-giant and main-sequence samples) modelled as dormant compact-object binary
+  candidates from their single-star astrometric and RV noise, each with a fitted period and
+  companion mass. Missed in the first pass. **6687541573416724608 is in it** (main-sequence
+  table: P 714 d, m2 1.36 +1.37/−0.68, quality flag False); none of the other 103 rows of the
+  candidate CSV is (`lit_muellerhorn.py`).
+- **DR4 BH paper (arXiv:2612.04279)** and its 126-row table, including refuted rows: none of the
+  shortlist is in it.
+- The DR4 table `nss_orbital_alternative_validation_criteria_k1_a0` looked like a candidate list
+  but is the exoplanet/brown-dwarf validation table (masses in Jupiter masses). Not used.
+
+"Not in the lists I checked" below means: not in any of the above (by DR4 id, after mapping DR3
+ids through DR4's `Dr3Neighbourhood`) except where Mueller-Horn 2026 is named, not in the BH
+table, and SIMBAD (CDS, by `Gaia DR3` id
+and a 3" cone; the cone was checked to work on known objects) shows no paper about it. I did
+not search ADS full text.
+
+## How DR4 gets the masses (and why I redo them)
+
+`nss_masses` gives m1 from PARSEC isochrones fitted to the absolute G magnitude and colour
+(dust from a 3-D map), and for astrometry-only orbits (`ORBITAL_M1`) tests companion flux ratios
+0–1. `m2_lower` is the 16th percentile at the lowest acceptable flux ratio. `fluxratio_upper = 0`
+means "no main-sequence companion fits". I did not use DR4's m2 values directly: I recomputed the
+dark-companion mass by Monte Carlo (3,000 draws per source) from `a0`, parallax and P with their
+errors, m1 drawn from DR4's asymmetric range, the parallax corrected by each source's
+`tentative_parallax_bias` (about −0.05 mas; the BH-table median −0.058 where missing) plus a
+7 µas systematic. The 16th percentile of that m2 is what the cuts use. DR4's
+`fluxratio_upper = 0` is kept as a column, not a cut: for joint astrometric + RV solutions DR4
+quotes two-sided flux ratios even for dark companions, and the cut removed all of El-Badry's
+candidates with such solutions.
+
+## The funnel
+
+| Step | What it keeps | Sources | not in BH table |
+|---|---|---:|---:|
+| s0 | astrometric mass rows paired with their orbit (`ORBITAL_M1`, `ORBITAL_LIA_M1`, `ORBITAL_SB1_M1`, `ASTROSPECTROSB1_M1`) | 4,060,132 | 4,060,025 |
+| s1 | point estimate of the dark mass > 1.0 Msun | 102,146 | 102,039 |
+| s2 | Monte-Carlo dark mass, 16th percentile > 1.4 Msun | 11,932 | 11,825 |
+| s3 | AMRF class III with `a0` lowered by 1 sigma (no main-sequence star or pair fits) | 2,979 | 2,898 |
+| s4a | m1 from main-sequence isochrones, no DR4 mass warning (giants, poor parallax) | 814 | 758 |
+| s4b | m1 ≤ 1.2 Msun and companion heavier than the star (16th pct > m1) | 238 | 189 |
+| s5 | orbit quality (all of: significance ≥ 8, parallax/error ≥ 10, e < 0.9, 10 < P < 2000 d, no orbit-fit flags) | **129** | **104** |
+| (s5 + significance ≥ 15) | used for tiers, not as a cut | 56 | 41 |
+
+Each quality cut alone on the 238 of s4b: significance ≥ 8 keeps 152, parallax/error ≥ 10 keeps
+219, e < 0.9 keeps 231, period window 232, no flags 228. For comparison, 10,535 sources sit just
+below s2 (16th percentile 1.2–1.4 Msun): that is where most of El-Badry's DR3 candidates are.
+
+Joining masses to orbits needed care: `solution_id` differs between the two tables (it is a
+processing id), so rows were paired by source and solution type. 439,091 mass rows had no orbit
+of the expected type: 427,879 fall back to an "OrbitalPoorlyConstrained" orbit, 4,443 to an
+"Orbital" one (DR4 flags 11,153 mass rows "A", computed from an alternative orbit that is not
+published), and 7,123 have none and are dropped (counted). The fallback added 40 rows at s1 and
+none at s5.
+
+**How the cuts were chosen, honestly.** My first cuts (significance ≥ 10, e < 0.8, P < 1500 d,
+and removing periods within 3% of a scan-law period) removed BHOI-099 (significance 9.6),
+Gaia BH1 (185.3 d, 1.5% from half a year), BH16 (e 0.905), BH23 (e 0.85) and the long-period
+solid black holes. I loosened them using these known objects. So the cuts are calibrated on
+known positives, not tuned on the candidates, but they are not independent of the recovery test
+either. The significance thresholds come from the BH table's own grades: on its Orbital rows,
+≥ 8 keeps 94% of solid rows but also 46% of rows refuted for a bad bootstrap; ≥ 15 keeps 89% of
+solid rows and only 22% of those.
+
+## The short-period pile-up: most short-period heavy companions are not real
+
+![Period distribution of heavy dark companions](img/gaia_ns_periods.png)
+
+Among the 719 heavy-dark-companion candidates around stars of ≤ 1.2 Msun (16th percentile > 1.4,
+before the AMRF and quality steps), periods pile up at 42.6, 46.9, 75.4, 91.2 (a quarter year)
+and ~100 days, up to ~4 times the rate for all DR4 orbits; above ~130 days the distribution is
+smooth and looks like the general population. The same pattern shows in the BH table: its
+refuted rows have median periods of 34–91 days, its solid ones ~1,300 days.
+
+Gaia's epoch RVs (see below) settle it for the bright ones: **all 6 short-period (< 130 d)
+survivors with an informative RV test move far less than their orbit needs (3–88 sigma below
+the prediction); all 6 long-period ones with an informative test agree with it.** So short
+periods are put in tier E (kept in the CSV, not recommended) rather than cut.
+
+## Recovery tests
+
+| Tracked | pass s1 (dark mass > 1.0) | reach s5 | lost where (main reasons) |
+|---|---:|---:|---|
+| BHOI-099 (template) | 1 | 1 (and passes all of stage 2) | drops only with significance ≥ 15 (it has 9.6) |
+| El-Badry+24 NS candidates (21) | 20 | 4 | 15 at s2: DR4 dark mass 16th pct 1.04–1.40, i.e. ~1.2–1.4 Msun; 1 giant flag; 1 has only a spectroscopic DR4 orbit |
+| Andrews+22 (24) | 17 | 3 | 13 at s2 (masses ~1.2–1.4); 7 without a DR4 dark mass > 1.0 |
+| Bashi+26 DR4 dark (41) | 36 | 4 | 16 fail the AMRF step at a0 − 1σ, 11 have giant or flagged primaries, 2 have m1 > 1.2 or m2 < m1, 1 fails a quality cut |
+| DR4 solid BHs (26) | 23 | 10 | giant, white-dwarf or > 1.2 Msun primaries (BH2, 3, 8, 9, 13, 14, 17, 21); BH5 significance 7.2; BH16 e 0.90; BH23, BH24 P > 2000 d; BH15 AMRF at a0 − 1σ |
+
+- **El-Badry's 21 with DR4 orbits:** 20 have astrometric DR4 masses; the 21st (J0553−1349) has
+  only a spectroscopic DR4 orbit. **DR4 periods agree with the published ones to within 0.5% for 19 of
+  the 20** (the exception: J0634+6256, 1030 vs 1046 d, 1.5%). So the same orbits, not "changed"
+  or "gone". DR4 dark masses (my Monte Carlo, median) are 1.10–1.99 Msun against published
+  1.26–1.90, slightly lower for most. Four pass everything
+  (J0217−7541, J0639−3655, J1048+6547, J0824+5254) and three of those have Gaia epoch RVs that
+  agree with the orbit (ratio 1.75 ± 0.39, 0.53 ± 0.70, 1.07 ± 0.24). So the selection
+  recovers the heaviest third of that population and misses the rest by design: at ~1.3 Msun a
+  massive white dwarf is as good an explanation, and the brief asked for > 1.4.
+- **J0003−5604** was first silently lost: DR4 flags its mass "A" (computed from an alternative
+  orbit not in the published tables). That is how the pairing bug above was found and fixed.
+- **BHOI-099** passes every catalogue step and stage-2 test, with a 16th-percentile mass of
+  1.97 Msun; it is in the BH table, so not in the shortlist.
+- **Solid black holes**: the 10 that survive are exactly those with ≤ 1.2 Msun main-sequence
+  primaries, P < 2000 d and e < 0.9. None is lost to a test that a real system around a low-mass
+  star should fail, except BH5 (significance 7.2, below the 8 cut) and BH15 (AMRF class III only
+  at its nominal `a0`).
+- Per-source details: `results/gaia_bh/gaia_ns_recovery.csv`.
+
+## Stage 2: vetting the 104
+
+Hard exclusions (tier X in the CSV, 24 sources): mass 16th percentile ≤ 1.4 with each source's
+own parallax bias (2); not on the main sequence (4: three 1.1–1.4 mag below the mean dwarf
+sequence, one 1.2 mag above, so m1 is unreliable); scan-angle failure, i.e. a 3rd/5th harmonic
+of the scan angle in the residuals > 5 sigma with P < 1 yr (DR4 BH paper, Sect. 2.1) (18);
+image-shape flags (1). Then:
+
+- **Light test.** A normal star of the companion's 16th-percentile mass would be 2.9 to ~900
+  times the system's whole G-band light for the shortlist, so a single main-sequence companion
+  is excluded for all. A *pair* of half that mass is not excluded by light alone for the G-type
+  primaries (it would give 19–34% of the light), but the AMRF class-III step already requires
+  that no such pair could produce the observed wobble.
+- **Gaia epoch RVs** (`Spectroscopy/RvsEpochParametersSingle`, published only for G ≲ 14.5): with
+  the astrometric P, e, omega and periastron time fixed, fit the RV amplitude and compare it
+  with the K a dark companion needs. For "Orbital" solutions the RVs were not used in the orbit,
+  so this is independent. 16 survivors have ≥ 3 epochs; results above and per source in
+  `outputs/gaia_bh/ns_search/rv_epochs_test.parquet`.
+- **DR3 orbits** (`gaiadr3.nss_two_body_orbit` via the AIP TAP mirror; ESA's archive answered
+  HTTP 429 all session and VizieR was down): 13 of 129 had one. Of the shortlist only
+  6687541573416724608 did.
+- **Not used as tests** (recorded as columns): the RV scatter implied by `radial_velocity_error`
+  (calibrated on the BH table it does not separate solid from refuted rows: Gaia BH1 and BH22
+  score 0.3–0.5 of the predicted scatter); DR4's environment table (no rows for any of the 129).
+
+## Tiers
+
+(From `make_candidates.py`; rules written out there.)
+- **A**: refit passes every test (published fit reproduced, global period search returns the
+  published period, ≥ 80% of bootstrap resamples at that period and the DR4 BH paper's
+  bootstrap criterion met, scan-angle-only injections never land there, white-noise searches
+  never reach the observed improvement, toy blend models fit far worse, drop-one-year
+  jackknife keeps the same peak), refit mass 16th pct ≥ 1.4, significance ≥ 15, no scan-angle
+  warning, P < 1500 d, not previously published as a candidate.
+- **B**: refit passes, with one or more stated doubts. Added 2026-12-04: DR4's own mass
+  (`nss_masses`) at or below 1.4 at its 16th percentile, or a catalogue mass so uncertain
+  (log-width (ln p84 − ln p16)/2 > 0.12) that lighter companions measured high could explain it.
+- **C**: refit run, at least one test fails. Added 2026-12-04: or DR4's own mass at or below
+  1.4 at its median.
+- **D**: long period, passed catalogue vetting, not refit (cap of 10).
+- **E**: short period / scan-law / pile-up regime: mostly spurious, see above.
+- **X**: removed by a stage-2 hard exclusion.
+
+Counts in `gaia_ns_candidates.csv` (104 non-BH rows): A 3, B 4, C 3, D 32, E 38, X 24 (before
+the 2026-12-04 verification: A 4, B 4, C 2). Tier D holds 32 long-period sources that passed catalogue vetting but were not refit; 5 of them are already published neutron-star candidates (El-Badry, Andrews, Shahaf), which is a useful sanity check on the selection and why they were not given refit slots.
+
+## Orbit refits (10 sources)
+
+Method (`refit.py`, built on `deepdive_099/`): DR4's per-visit astrometry (DataLink
+`EPOCH_ASTROMETRY`, anonymous, ~80 s per source, all 12 requests succeeded first try) binned per
+transit exactly as DR4's orbit fit used it (`nss_epoch_flags`). For every source the published
+orbit reproduces DR4's `obj_func_value` to 1e-7 when the formal errors are used (for the joint
+solution of 1850894135919411840 the published value also holds the RV part). All searches then
+use the errors with DR4's `astrometric_jitter` added (more conservative). Periods searched
+10–3,000 days, every trial period with its own best orbit, then a full non-linear fit started from the three deepest grid minima. (A first version started from one grid point in a ±10% window. At P ~ 1,700–2,000 d that window is narrower than one grid step, so bootstrap fits piled up at its edge and two long-period sources looked unstable when they were not. Fixed, covered by `test_refit.py`, and all 10 refits were rerun.)
+
+| DR4 source_id | tier | binned transits | published χ² reproduced (mine / DR4) | Δχ² vs single star | noise max | best period (d) | scan-angle fakes at P | boot at P | DR4 bootstrap criterion | drop-one-year shift (resolution elements) | blend Δχ² | bootstrap m2 < 1.4 |
+|---|---|---:|---|---:|---:|---:|---:|---:|---|---:|---:|---:|
+| 6687541573416724608 | A | 62 | 47.10 / 47.10 | 317,120 | 32 | 1267.2 | 0% | 100% | pass | 0.00 | 246,570 | 1.0% |
+| 3723361785181985280 | A | 63 | 56.95 / 56.95 | 4,251 | 33 | 647.7 | 0% | 100% | pass | 0.01 | 3,075 | 0.0% |
+| 5256040690352632064 | A | 71 | 53.01 / 53.01 | 1,370 | 28 | 776.4 | 0% | 100% | pass | 0.02 | 987 | 4.5% |
+| 4483329000943305344 | A | 73 | 63.59 / 63.59 | 504 | 28 | 733.5 | 0% | 98% | pass | 0.03 | 399 | 0.0% |
+| 1850894135919411840 | B | 93 | 91.38 / 107.53 | 305,420 | 29 | 1720.1 | 0% | 100% | pass | 0.02 | 252,060 | 0.5% |
+| 1826472402163269120 | B | 105 | 76.09 / 76.09 | 1,410 | 32 | 974.7 | 0% | 100% | pass | 0.03 | 1,177 | 1.5% |
+| 5805568321200905728 | B | 102 | 115.44 / 115.44 | 7,304 | 34 | 1224.0 | 0% | 98% | pass | 0.02 | 5,267 | 0.0% |
+| 1339962382546739072 | B | 82 | 61.85 / 61.85 | 652 | 30 | 786.9 | 0% | 97% | pass | 0.07 | 506 | 0.5% |
+| 1319279645410447744 | C | 104 | 133.18 / 133.18 | 1,621 | 30 | 1715.7 | 0% | 62% | pass | 0.68 | 969 | 0.0% |
+| 2820326936759269760 | C | 53 | 32.82 / 32.82 | 821 | 33 | 1047.6 | 0% | 92% | fail | 0.09 | 555 | 6.5% |
+
+(1850894135919411840 is a joint astrometric + RV solution: DR4's value 107.53 includes the RV part, mine is the astrometric part only.)
+
+Notes on the refit columns: "Δχ² vs single star" is how much better the best orbit fits than no
+orbit; "noise max" is the largest Δχ² any of 100 pure-noise simulations reached;
+"scan-angle fakes at P" is the share of 100 simulated scan-angle signals (same strength as the
+orbit) whose best period landed within 3% of P; "boot at P" is the share of 200 bootstrap
+resamples at P; "blend Δχ²" is how much worse the best toy blend (a neighbour drifting in and out
+of Gaia's measurement window, 0.03–2.5" and all position angles) fits than the orbit.
+
+## Per-candidate evidence
+
+"Independent" below means the evidence does not reuse the astrometric orbit it is testing.
+"Circular" means it does (for example a mass computed from the same `a0` the bootstrap resamples).
+All refit masses are circular with the catalogue masses in that sense: both come from the same
+transits, so their agreement shows the fit is stable, not that the mass is right.
+
+**6687541573416724608 (tier A, the strongest).** G 12.1 F/G dwarf at 354 pc (dust-corrected
+BP−RP 0.67, absolute G 4.2, m1 0.95 Msun). P 1267 d, e 0.79, a0 5.51 mas, significance 67.
+- Orbit refit: every test passes. The orbit beats "no orbit" by Δχ² 317,000, and no bootstrap
+  resample, jackknife or scan-angle fake moves it.
+- *Independent*: 39 Gaia epoch RVs, fitted with the astrometric shape held fixed, give an
+  amplitude of 21.1 ± 1.5 km/s against 21.7 predicted for a dark companion (ratio 0.97 ± 0.07;
+  χ² 41.6 for 37 degrees of freedom, against 270 for a constant velocity). A fake orbit would
+  give no swing, and a blend would give a smaller one. A luminous companion would give a
+  *larger* one, because then the light centre moves less than the star.
+- *Independent, shape as well as size* (added 2026-12-04, `rv_standout.py`): with *nothing*
+  fitted except the mean velocity, the predicted curve gives χ² 41.8 for 38 degrees of freedom
+  (p = 0.31), and the residuals are random in time order. The swing does not hang on a few
+  points: leaving out any one epoch gives 20.5–21.8 km/s, dropping all epochs near periastron
+  19.3 ± 2.3, and each half of the data alone 21.7 ± 2.4 and 18.7 ± 2.5. Fitting a full orbit to
+  the RVs alone, with no astrometric input, finds P ≈ 1313 d (95% of 200 bootstrap fits land within
+  10% of the astrometric 1267 d); its eccentricity and amplitude are poorly pinned (e up to 0.95)
+  because few epochs fall near periastron, and the astrometric shape fits only Δχ² 2.9 worse with
+  three fewer free parameters. DR4's own line-integral analysis of the same spectra
+  (`rvs_two_body_orbit`) gives K 21.1 ± 1.2 km/s, P 1268 d, e 0.77. That is a different method on
+  the same data, not a new measurement.
+- *Mass without the parallax*: from the RV swing, P, e, the astrometric inclination and m1 alone,
+  m2 = 1.32–1.50–1.70 (29% of draws below 1.4). It agrees with the astrometric 1.51–1.58–1.66
+  but on its own does not exclude a massive white dwarf. (The first version gave a hand-worked
+  "1.50 ± 0.08"; the error was about two times too small.)
+- *Independent*: Gaia DR3 had already fitted a joint astrometric + spectroscopic orbit (P
+  1125 ± 32 d, e 0.78, a0 5.37 mas, K 23.3 km/s). DR3 covered only ~1,000 days, less than one
+  orbit, so the period difference (142 d, 4.4 DR3 errors) is not alarming. With DR3's own a0,
+  parallax (2.81 mas) and period, the dark-companion mass would be 1.76 Msun, heavier than DR4's
+  1.58, almost entirely because the mass scales as 1/P² and DR3's period was 11% short. SIMBAD
+  lists it as SB* UCAC4 251-188563, citing only the DR3 binary catalogue (2023A&A...674A..34G).
+  SIMBAD's parallax for it, 4.12 mas, is DR3's single-star value, which the orbit corrupts; the
+  orbit solutions give 2.77–2.81 mas. I found no paper discussing it (Verification, checks 2–3).
+  It is, though, one of ~19,700 main-sequence stars in Mueller-Horn et al. 2026's catalogue of
+  possible dormant compact-object hosts, fitted there from DR3's single-star data (with the
+  corrupted 4.12 mas parallax) at P 714 d and m2 1.36 +1.37/−0.68, quality flag False. Likely
+  reason the DR3 neutron-star searches passed it over: Shahaf et al. 2023, the parent sample of
+  El-Badry et al. 2024, dropped every DR3 orbit with P > 1000 d, and DR3's was 1125 d.
+- *SED* (added 2026-12-04): GALEX NUV 16.08, no FUV detection, 2MASS and WISE to W3. No UV or
+  infrared excess; the NUV matches a star of its metallicity ([Fe/H] about −0.5 to −0.8). This
+  excludes only a white dwarf hotter than ~25,000 K. Gaia's spectra suggest log g ≈ 4.0, and
+  DR3's isochrone m1 was 1.08 rather than DR4's 0.95; if so, m2 rises to ~1.67.
+- DR4 tried to combine this orbit with the RVs and rejected the combination (`flags` bits 49, 54,
+  55: "combination rejected, bad F2"). That sounds bad but carries no information here: DR4 set
+  the same bits on 1,171,871 of the 1,172,059 Orbital solutions it tried to combine, including
+  all 15 of El-Badry et al.'s neutron-star candidates and all 6 solid black holes it tried.
+- High eccentricity: a white dwarf that formed in this orbit would usually have exchanged mass
+  with the star and circularised the orbit. e 0.79 fits a neutron star with a birth kick
+  better (inferred, the same argument El-Badry et al. make).
+- Doubts: the mass is ~1.5 Msun. One single white dwarf needs a ~13% mass overestimate (1% of
+  bootstrap orbits fall below 1.4). An inner white dwarf + red dwarf pair is not excluded.
+  Gaia light curve: flat (0.7 mmag scatter, 0.5 expected).
+
+**3723361785181985280 (tier A).** G 15.4 K dwarf at 697 pc (BP−RP 1.01, absolute G 6.2, m1
+0.74). P 648 d, e 0.27, a0 1.96 mas, significance 52. Refit passes all tests (Δχ² 4,251;
+the next-best period is worse by 1,500). Mass 1.59–1.68–1.77 (refit bootstrap 1.61–1.69–1.76,
+no samples below 1.4).
+- No epoch RVs (too faint for Gaia's spectrometer), no DR3 orbit, nothing in SIMBAD within 3".
+  So all the evidence comes from one dataset: Gaia's DR4 astrometry.
+- Gaia light curve: slightly variable (3.3 mmag scatter against 1.9 expected), with a weak
+  18-day peak. Starspots on a K dwarf are the plain explanation. No eclipses.
+- Doubts: no independent check at all. With m1 0.74, a 1.69 Msun companion is ~2.3 times the
+  star's mass. A 1.3 Msun white dwarf + ~0.4 Msun M dwarf inner pair would add ~5% of the light
+  and is not cleanly excluded.
+
+**5256040690352632064 (tier A).** G 15.7, 1.7 kpc, m1 1.01. P 776 d, e 0.43, a0 0.87 mas,
+significance 27. Refit passes (Δχ² 1,370; 99.5% of bootstraps at P). Mass 1.56–1.74–1.95 (3.4%
+of draws below 1.4; refit bootstrap 1.57–1.78–1.98, 4.5% below).
+- Parallax 0.52 mas (0.58 after the bias correction, error 0.026). The mass scales as
+  (a0 / parallax)³, so the bias correction alone is worth ~30% in mass. Circular: the parallax
+  comes from the same fit as the orbit.
+- No RVs, no DR3 orbit, nothing in SIMBAD. One faint photometric point (−0.13 mag, with 8 times
+  the normal error, probably a bad measurement); otherwise flat.
+
+**4483329000943305344 (tier B since 2026-12-04; was A; mass gap if real).** G 16.2, 2.3 kpc,
+m1 1.15 (near the 1.2 cut). P 734 d, e 0.56, a0 0.71 mas, significance 16.4. Refit passes
+(Δχ² 504; 98.5% of bootstraps at P). Mass 1.86–2.27–2.77 (the first version quoted the refit
+bootstrap, 1.96–2.35–2.86, which runs high; see Verification, check 1): above the most massive
+known neutron stars at the median.
+- Demoted because the mass is uncertain by ±20%. At that precision the number of sources that
+  pass the 1.4 cut is no larger than the number of 1.0–1.4 Msun companions expected to be
+  measured high (Verification, check 6). So the cut alone says little about this one.
+- P 733.5 d is within 0.4% of two years. Two years is not a known Gaia scan-law period and
+  there is no pile-up of orbits there (excess 1.07), so this is noted, not counted against it.
+- Parallax 0.39 ± 0.038 mas, the weakest in the shortlist. The wide mass range is mostly
+  parallax. Not in any list, no RVs, no DR3 orbit, nothing in SIMBAD.
+- "Mass-gap" here means the error bar reaches there, not that the object is measured there.
+
+**1850894135919411840 (tier C since 2026-12-04; was B).** G 12.8, 548 pc, m1 1.11. A joint
+astrometric + RV solution: P 1720 d, e 0.60, a0 4.16 mas, significance 243. Mass from the
+astrometry alone 1.50–1.56–1.62. **DR4's own mass, 1.20–1.39–1.59, is below 1.4 at the median.**
+For a joint solution DR4 derives the mass from the RV swing (K 14.8 ± 1.3 km/s, 0.93 of what a
+dark companion needs; DR4's line-integral analysis gives 14.3 ± 1.9) and uses `a0` only to limit
+the companion's light. The first version ignored DR4's mass column, so this was missed. The two
+estimates differ by about one standard deviation and either could be right; a massive white
+dwarf fits the RV-based one. Demoted for that reason.
+- 48 Gaia epoch RVs give 0.92 ± 0.08 of the predicted amplitude. *Circular*: DR4 used these
+  RVs in the orbit.
+- No DR3 orbit, which is surprising for a G 12.8 star with a 4 mas wobble, but DR3's ~1,000-day
+  span was well short of the 1720-day period. SIMBAD: "BDS 11066 Q", a component of a
+  historical visual multiple. The other listed components are ≥ 55" away, and DR4 shows no
+  source within 5".
+- Doubt: barely one orbit in 1,844 days, so period, eccentricity and a0 trade off against each
+  other. The multi-start refit and bootstrap agree (the first bootstrap run did not, because
+  of a refit-window bug, now fixed).
+
+**1826472402163269120 (tier B).** G 16.1, 1.4 kpc, m1 0.95. P 975 d, e 0.54, a0 1.22 mas,
+significance 25, mass 1.54–1.71–1.90. The refit passes every test.
+- DR4 lists a G 20.0 star 1.46" away (parallax 0.11 mas, so a background star, 2.7% of the
+  flux). That is close enough to fall in and out of Gaia's measurement window depending on
+  scan direction, and the light centre can shift by tens of mas when it does. Such shifts follow
+  scan direction rather than a 975-day clock: the scan-angle residual is only 2.3 sigma and the
+  toy blend model fits worse by Δχ² 1,177. Still the first thing to check.
+
+**5805568321200905728 (tier B).** G 14.7, 1.1 kpc, m1 1.05. P 1224 d, e 0.71, significance 25,
+mass 1.59–1.75–2.14.
+- Residuals vary with scan angle at 5.2 sigma (3rd/5th harmonics). The DR4 BH paper treats
+  this as fatal only below a one-year period, so it is a doubt here, not a cut. No valid epoch
+  RVs despite G 14.7. No DR3 orbit, nothing in SIMBAD.
+
+**1339962382546739072 (tier B).** G 17.3 K dwarf, 1.1 kpc, m1 0.74. P 787 d, e 0.63,
+significance 14.4 (just under the 15 used for A), mass 1.77–2.10–2.55 (refit bootstrap
+1.91–2.24–2.94). The refit passes. Faint, no RVs possible, nothing in SIMBAD. Mass uncertain by
+±18%, so the same up-scatter doubt as 4483329000943305344 applies.
+
+**1319279645410447744 (tier C).** G 16.9 K dwarf, m1 0.74, catalogue P 1716 d. The period is not
+pinned: 62% of bootstraps land at P, and dropping single years moves the best period to 2206 or
+3947 days. Scan-angle signal 6.7 sigma. The orbit is probably real (Δχ² 1,621), but neither the
+period nor the mass (1.93–2.15–2.41) can be trusted.
+
+**2820326936759269760 (tier C, the closest analogue of BHOI-099).** G 18.8 M dwarf at 457 pc
+(BP−RP 2.26, absolute G 9.95, m1 0.29). P 1048 d, e 0.50, a0 5.04 mas, significance 16.6, mass
+1.68–2.24–3.36.
+- The orbit is clearly there (Δχ² 821, against a noise maximum of 33). 92% of bootstraps land
+  at P and the jackknife keeps it.
+- It fails the DR4 BH paper's bootstrap criterion. The bootstrap a0 scatters wider than
+  the published error (84th percentile 6.19 mas against 5.04 ± 0.30), and the period's 84th
+  percentile sits 2.4 published errors high. With only 53 transits on a faint star, the
+  catalogue uncertainties look too small. The scatter is upward, towards *heavier*
+  companions, so it does not argue for a white dwarf.
+- Around a 0.29 Msun star, any normal star (or pair) heavy enough would outshine it many times,
+  so if the orbit and parallax hold, the companion is a compact object. It is the system most
+  worth a proper look, and the one least supported by the current numbers.
+
+## White dwarfs, white-dwarf pairs and hidden inner binaries
+
+The question for each survivor: could the "dark" companion be
+- **one massive white dwarf** (≤ ~1.35 Msun)? Only if the mass is overestimated. The refit
+  bootstrap gives the share of orbits below 1.4 Msun (column `refit_boot_m2_frac_lt_1p4`;
+  the catalogue Monte Carlo's is `m2_cat_frac_lt_1p4`): 0–7% for the shortlist. This is the
+  main residual risk for every candidate with a 16th percentile below ~1.6.
+- **two white dwarfs in a close inner orbit** (total up to ~2.5 Msun, nearly dark)? Gaia cannot
+  tell. Such a pair would need two ~0.7–1.0 Msun white dwarfs and a triple history that left the
+  outer low-mass star intact; rare, but not excluded for any candidate. Only RVs of the
+  visible star over many epochs (no short-period residual) or a UV detection of a hot white
+  dwarf could speak to it. GALEX measured three of the ten (6687…, 1850…, 5805…) and sees no
+  excess, but that only excludes white dwarfs hotter than ~25,000 K (Verification, check 3).
+- **an inner pair of normal stars** (a triple)? Excluded by the AMRF class-III step for all: two
+  main-sequence stars of the needed total mass would add enough light to shrink the photocentre
+  orbit below what is seen. For the M dwarf 2820326936759269760 any such pair would outshine the
+  star 65 times over.
+- **an inner white dwarf + faint red dwarf**? For the G-type primaries a 1.2–1.3 Msun white dwarf
+  plus a ≤ 0.3 Msun red dwarf adds only ~1% light and could imitate a 1.5–1.6 Msun companion.
+  Not excluded for those with masses near 1.5; harder for the ~1.7–2.3 Msun ones.
+
+## What was not checked, and what failed
+
+- **No spectra, no new RVs.** Ground-based RV archives (APOGEE, LAMOST, GALAH, RAVE, SB9) were
+  searched on 2026-12-04: one LAMOST epoch for 1850894135919411840, nothing for the others. Only Gaia's own epoch RVs, which exist for G ≲ 14.5:
+  2 of 10 refit sources.
+- **No UV, IR, X-ray or radio checks** (GALEX for hot white dwarfs, WISE excess, eROSITA) in
+  the first pass. Done on 2026-12-04 for the ten; see Verification, check 3.
+- **Light curves**: Gaia DR4 G-band epoch photometry only (~70–120 points over ~1,900 days) for
+  the 10 refit sources. No TESS, ZTF or ASAS-SN. At periods of 650–1,700 d a dark companion
+  predicts no photometric signal, so this only looks for signs of a hidden inner binary
+  (eclipses, short periods). Nothing clear: one 0.13-mag faint point (with 8x the usual error,
+  probably bad) on 5256040690352632064; low-amplitude variability (~2–3 mmag) on
+  3723361785181985280 with a weak 18-day periodogram peak (could be spots on an active K dwarf).
+- **Services**: ESA archive TAP returned HTTP 429 (anonymous job queue full) every time; CDS
+  VizieR returned 404 / timed out; an AIP TAP cone query never completed (the DR4 bucket was
+  used instead). DR4's environment table returned no rows for any of the 129 sources (a real
+  empty answer from a successful read, not a failure, but it says nothing).
+- **Refits** were capped at 10 of the 42 long-period (tier A–D) sources. The other 32 (tier D)
+  are ranked by significance in the CSV.
+- The m1 values are DR4's isochrone masses taken at face value (with their errors). A wrong m1,
+  e.g. for a metal-poor or slightly evolved star, moves m2 roughly in proportion.
+
+## Verification, 4 Dec 2026
+
+A second pass, made to try to break the list before it goes online. Everything here was rerun
+from the same downloads plus the new queries named below. Code added: `mass_cov.py`,
+`rv_standout.py`, `upscatter.py`, `control.py`, `uv_check.py`, `lit_muellerhorn.py`, tests in
+`test_verify.py`; `make_candidates.py`
+gained the new columns and two tier rules.
+
+**What changed, in short.**
+- 1850894135919411840: B → **C**. DR4's own mass for it is 1.20–1.39–1.59 Msun.
+- 4483329000943305344: A → **B**. Its mass is too uncertain (±20%) for the 1.4 cut to mean much.
+- 1339962382546739072 stays B, with the same extra doubt.
+- Mass columns renamed by method, and DR4's own masses added. The "discrepancy" between the two
+  mass ranges is explained below; neither range puts any shortlist source below 1.4 at its 16th
+  percentile, but DR4's own mass does for 1850894135919411840.
+- Two citations were described wrongly (Bashi et al.'s method; arXiv:2612.03980 has no list).
+- One piece of prior art was missed: 6687541573416724608 is listed (unflagged, mass 1.36
+  +1.37/−0.68) in Mueller-Horn et al. 2026's catalogue of ~40,700 DR3 dark-companion host
+  candidates. It is still not singled out anywhere, but "in no published list" was wrong.
+- No UV or infrared excess for any star GALEX or WISE measured, but this rules out only a hot
+  (> ~25,000 K) white dwarf, so the white-dwarf question stays open for all ten.
+- New tier counts: A 3, B 4, C 3 (were A 4, B 4, C 2). No source was removed outright.
+
+### Check 1: the two mass ranges
+
+The first version quoted two ranges, e.g. for 4483329000943305344 1.86–2.27–2.77 ("catalogue")
+and 1.96–2.35–2.86 ("refit bootstrap"). Both use the same m1 (DR4's, split-normal between its
+lower and upper values), the same per-source parallax bias and the same 7 µas systematic. They
+differ in how the orbit's uncertainty is drawn:
+
+- **Catalogue**: `a0`, parallax and period drawn independently around DR4's published values.
+- **Refit bootstrap**: transits resampled and the whole orbit refitted, 200 times.
+- **New, covariance** (`mass_cov.py`): the full 12-parameter uncertainty of the per-visit fit,
+  drawn around the published orbit. Its `a0` and parallax errors match DR4's published errors to
+  four digits for all 10 sources, so it is the same error model DR4 used.
+
+What the comparison shows:
+- Ignoring the correlation between `a0` and parallax (the catalogue method) changes nothing that
+  matters: the correlation is −0.33 to +0.08, and shuffling it away moves the masses by < 0.01.
+- The gap comes from *where the draws are centred*. DR4 fits the orbit as four "Thiele-Innes"
+  numbers, and `a0` is a length built from them. Random scatter in those four numbers always
+  makes the length come out larger on average, so draws made in that space (the covariance
+  method, and in effect the bootstrap) sit above the published `a0`: by 2.3% in `a0` (5% in mass)
+  for 4483329000943305344, and by nothing for the precise 6687541573416724608. The published
+  `a0` is the best-fit value, and the true `a0` is if anything a little *smaller* than it, for
+  the same reason. The bootstrap also adds a few wild resamples (e up to 0.97).
+- So the catalogue range is the defensible one and is the quoted value. It also agrees with
+  DR4's own `nss_masses` to ~0.01 Msun for every Orbital solution. The bootstrap range is kept as
+  a check that the orbit is stable, not as a mass.
+
+| DR4 source_id | quoted (catalogue) | covariance | refit bootstrap | DR4's own | 2.3rd pct (catalogue) |
+|---|---|---|---|---|---:|
+| 6687541573416724608 | 1.51–1.58–1.66 | 1.51–1.59–1.66 | 1.50–1.58–1.67 | 1.51–1.58–1.65 | 1.45 |
+| 3723361785181985280 | 1.59–1.68–1.77 | 1.61–1.71–1.82 | 1.61–1.69–1.76 | 1.59–1.68–1.78 | 1.50 |
+| 5256040690352632064 | 1.56–1.74–1.95 | 1.59–1.78–2.01 | 1.57–1.78–1.98 | 1.60–1.78–2.00 | 1.38 |
+| 4483329000943305344 | 1.86–2.27–2.77 | 1.96–2.38–2.96 | 1.96–2.35–2.86 | 1.87–2.27–2.81 | 1.56 |
+| 1826472402163269120 | 1.51–1.69–1.89 | 1.51–1.70–1.92 | 1.54–1.71–1.90 | 1.50–1.68–1.89 | 1.35 |
+| 5805568321200905728 | 1.57–1.71–1.86 | 1.56–1.71–1.87 | 1.59–1.75–2.14 | 1.57–1.72–1.87 | 1.44 |
+| 1339962382546739072 | 1.77–2.10–2.55 | 1.80–2.15–2.60 | 1.91–2.24–2.94 | 1.78–2.11–2.55 | 1.49 |
+| 1850894135919411840 | 1.50–1.56–1.62 | 1.50–1.56–1.62 | 1.52–1.57–1.63 | **1.20–1.39–1.59** | 1.44 |
+| 1319279645410447744 | 1.84–2.14–2.51 | 1.90–2.18–2.52 | 1.93–2.15–2.41 | 1.87–2.13–2.47 | 1.61 |
+| 2820326936759269760 | 1.57–1.95–2.46 | 1.60–2.03–2.61 | 1.68–2.24–3.36 | 1.53–1.94–2.51 | 1.26 |
+
+Below 1.4 Msun: no source at the 16th percentile in any of the three astrometric methods. At the
+2.3rd percentile (two standard deviations) 5256040690352632064, 1826472402163269120 and
+2820326936759269760 go below 1.4. **DR4's own mass puts 1850894135919411840 below 1.4 at the
+median** (it is a joint astrometric + RV solution, and DR4 takes the mass from the RV swing).
+That source is now tier C (new rule: DR4's own median ≤ 1.4 → C; its 16th percentile ≤ 1.4 →
+a B doubt, which no other refit source triggers). For 6687541573416724608 the mass from its RV
+swing alone (no parallax) is 1.32–1.50–1.70: consistent, but on its own not above 1.4.
+
+**The visible star's mass.** DR4's m1 for all ten lies 0.01–0.25 Msun *below* the mass of an
+average solar-metallicity dwarf of the same colour (they sit 0.2–0.6 mag below the average dwarf
+sequence for nine of the ten, as mildly metal-poor stars do). A heavier m1 would make m2 heavier, so DR4's choice is
+the cautious one. If the stars were more metal-poor than DR4 assumed, m1 would drop: 15% less m1
+lowers m2 by 3–7% (6687541573416724608 to 1.48, 3723361785181985280 to 1.58 at the median). A
+spectrum (metallicity) is needed to close this.
+
+### Check 2: citations
+
+All eight cited arXiv ids exist and were fetched from arxiv.org (source files included). None of
+the ten source ids appears anywhere in any of them (checked as text, with TeX line breaks, and by
+the first 12 digits).
+- **arXiv:2612.02782** (Bashi et al., 1 Dec 2026): real, and its table of 41 DR4 sources was the
+  one cross-matched. Its method was misdescribed (line-integral analysis of the RVS
+  cross-correlation functions, not line-profile RVs); fixed in "Prior art". Its cut
+  (f(M)/sin³i ≥ 1.46) means none of the shortlist *could* be in it, so its absence says nothing.
+  All 41 ids were checked to exist in DR4's orbit table, so the cross-match itself was sound.
+- **arXiv:2612.03980** (Pallathadka, 2 Dec 2026): a single-author theory paper on why unseen
+  companions of extremely-low-mass white dwarfs must be compact. It does not use DR4 and has no
+  source list. The write-up called it a checked list. Corrected: nothing was cross-matched.
+- **arXiv:2611.36976** (Nelemans et al., 27 Nov 2026): real despite the high number; 38 Gaia ids
+  in its source; none of ours.
+- **arXiv:2612.04279** (DR4 black holes), **2405.00089** (El-Badry 2024), **2209.00828** and
+  **2309.15143** (Shahaf 2023, 2024), **2207.00680** (Andrews 2022): all real and as described.
+  Shahaf 2023's full 177-row table is online-only at the journal; the copy used here came from
+  the earlier session and was not re-fetched.
+- **Other DR4 papers, 30 Nov – 3 Dec** (astro-ph.SR, GA, HE listings; arXiv search for
+  "Gaia DR4"): 2612.04307 (cluster origin of the DR4 black holes, no ids), 2612.02630 (method
+  for partial orbits, no ids), 2612.04044 (DR4 microlensing, 1,360 events), 2612.03650 (DR4
+  mass-luminosity relation, 60 ids), 2612.04293, 2612.03619, 2612.02820, 2612.03528,
+  2612.02792, 2612.03434 and 2611.35085. Their source files and tables were searched: none of
+  the ten ids. No DR4 neutron-star paper and no DR4 binary-star overview paper had appeared by
+  the 3 Dec announcement. The 4 Dec announcement was not yet out when checked, and the arXiv
+  search for "neutron star" + "Gaia" was rate-limited (HTTP 429), so a paper with a generic
+  title from 30 Nov – 2 Dec could have been missed.
+- **Web search** for each id (and "Gaia DR3 <id>"): nothing about any of the ten.
+- **ADS full text:** not possible without an API token (the public pages refuse automated
+  requests). Not done.
+
+### Check 3: per-candidate literature and catalogue search
+
+Cone searches (5″ unless stated) around all ten, on the Harvard SIMBAD mirror and two VizieR
+mirrors (CfA and IDIA; CDS Strasbourg itself returned "page unavailable" all day), plus the
+ESA Gaia DR3 tables and MAST for GALEX coverage. Downloads are under
+`<data>/gaia_dr4/ns_search/verify_cones/`. The targeted queries agree between the two mirrors.
+
+**No match for any of the ten** in: SB9 (spectroscopic binary orbits); LAMOST DR2–DR7, GALAH
+DR3, APOGEE DR17, RAVE DR6 (RV surveys); the Gaia white-dwarf catalogues (Gentile Fusillo 2021;
+Jiménez-Esteban 2023); X-ray (ROSAT 2RXS and bright/faint, Swift 2SXPS, XMM 4XMM-DR12/13,
+Chandra CSC 2.0, eRASS1); variability (VSX, ASAS-SN, ZTF periodic, Gaia DR3 variability);
+Shahaf 2023's compact-companion table; a post-common-envelope binary list (Yamaguchi 2024).
+eRASS1 covers only l > 180°, so its silence counts for 3723…, 5256… and 5805… only.
+
+| Source | SIMBAD | Other findings |
+|---|---|---|
+| 6687541573416724608 | UCAC4 251-188563, "SB*", 1 ref (the DR3 multiplicity overview) | DR3 orbit (check 4); **listed in Mueller-Horn et al. 2026** (below); GALEX NUV, no excess (below) |
+| 3723361785181985280 | none | not in GALEX's footprint; eRASS1 not detected |
+| 5256040690352632064 | none | GALEX NUV not detected (127 s, near the limit at ~3.8 kpc, says little) |
+| 4483329000943305344 | none | not in GALEX's footprint; a G 18.1 source 5.3″ away |
+| 1850894135919411840 | BDS 11066 Q (component Q of a visual multiple, 19.9″ from B), 0 refs | one LAMOST DR11 spectrum (2022-10-23): F6, Teff 6283, [Fe/H] −0.15, RV −12.6 ± 2.7 km/s, close to Gaia's mean −14.2; in Green et al. 2023's TESS ellipsoidal list at 5.75 d but with score 0.0 (not credible); GALEX NUV, no excess |
+| 1826472402163269120 | none | a G 20.0 source 1.47″ away with similar parallax (0.89 vs 0.94 mas); not in GALEX's footprint |
+| 5805568321200905728 | none | GALEX NUV, no excess; eRASS1 not detected |
+| 1339962382546739072 | none | LAMOST input catalogue only (no spectrum); GALEX NUV/FUV covered, not detected (expected for G 17 K star) |
+| 1319279645410447744 | none | SDSS photometry (spectra not checked); GALEX covered, not detected (expected) |
+| 2820326936759269760 | none | GALEX 80 s NUV, not detected (expected for an M dwarf) |
+
+**Prior art missed in the first pass: Mueller-Horn et al. 2026** (A&A 709, A62; VizieR
+J/A+A/709/A62). It lists ~40,700 Gaia DR3 stars (21,028 red giants, 19,664 main-sequence) as
+dormant compact-object binary candidates, each with a fitted period and companion mass; judging
+from its columns (RUWE, RV amplitude, fitted inclination) the fit models the excess noise of
+DR3's single-star astrometry and RVs. 6687541573416724608 is in its main-sequence table: period 714 d (+1008/−418),
+companion 1.36 Msun (+1.37/−0.68), P(M2 > 3) = 0.1, final quality flag **False**. That fit used
+DR3's single-star parallax (4.12 mas, RUWE 13), which the orbit shows is wrong. None of the
+other 103 rows of the candidate CSV is in either table (`lit_muellerhorn.py`,
+`results/gaia_bh/gaia_ns_muellerhorn26.csv`). So the star is catalogued as one of tens of
+thousands of possible dark-companion hosts, with a mass that could be anything from a white
+dwarf to 2.7 Msun, but it has not been singled out. The paper itself was not read (only the
+VizieR table), and its arXiv id was not found.
+
+**UV check for hot white dwarfs** (`uv_check.py`, `results/gaia_bh/gaia_ns_uv_check.csv`). A
+hot white dwarf adds near-UV light; a neutron star adds nothing. GALEX measured three of the
+ten: 6687… (NUV 16.08), 1850… (17.34) and 5805… (19.42); none has an FUV detection. The other
+seven are outside GALEX's footprint or too faint to have been detected. Compared with the 12
+El-Badry 2024 neutron-star candidates that have NUV, at the same dereddened colour:
+1850… is +0.13 mag (fainter, no excess), 5805… −0.04, and 6687… −0.53 mag (brighter, 1.2 times
+the 0.45-mag scatter of the comparison stars). The comparison is crude (12 stars, a straight
+line, metallicity ignored). For 6687… a better test exists: Lu et al. 2024 derive a metallicity
+of [Fe/H] −0.78 from its UV colour, matching the −0.45 to −0.69 from Gaia's spectra and
+photometry. Metal-poor stars are brighter in the UV, so its NUV is what a metal-poor star
+alone should give.
+
+What this rules out is narrow. A 1.3 Msun white dwarf is tiny (~0.0045 Rsun). At 354 pc
+(6687…) a blackbody that size gives FUV ≈ 19.3 at 30,000 K and 21.0 at 20,000 K, and NUV
+≈ 19.3 and 20.5. GALEX's FUV limit there is ~19.9 mag. In NUV even a 30,000 K white dwarf
+would add only ~5% (0.06 mag) to the star's 16.08, far inside the ~0.5-mag uncertainty of what
+the star alone should give. So only a white dwarf hotter than ~25,000 K is excluded (by FUV). A massive white dwarf cools below that in a few hundred million
+years, so **the UV data do not rule out a white-dwarf companion for any candidate**. The same
+was true for El-Badry et al.'s sample, who relied on mass and eccentricity, not UV.
+
+### Check 4: 6687541573416724608 in detail
+
+Re-derived independently of the first pass (`rv_standout.py`, figure
+[`gaia_ns_rv_6687541573416724608.png`](img/gaia_ns_rv_6687541573416724608.png)):
+- **Orbit from the per-visit astrometry**: the refit reproduces DR4's χ² (47.10) and finds the
+  same orbit from a search over 10–3,000 d. The linearised errors match DR4's published ones.
+- **RVs in phase, not just amplitude**: the 39 valid epoch RVs (rv_validity_flag true; errors
+  2.4–10.5 km/s plus a 0.5 km/s floor) against the predicted curve with nothing fitted but the
+  mean velocity: χ² 41.8 for 38 degrees of freedom (reduced χ² 1.10, p = 0.31). A constant
+  velocity gives 270. The other choice of node (ω as tabulated rather than ω + 180°, which
+  astrometry alone cannot tell apart) gives 983, so the RVs also pick the node. Residual signs
+  are random in time (20 runs, 20.2 expected). The swing survives leaving out any one epoch
+  (20.5–21.8 km/s), dropping all epochs within 0.1 in phase of periastron (19.3 ± 2.3), and
+  using either half of the time series (21.7 ± 2.4, 18.7 ± 2.5).
+- **RVs alone**: a full orbit fitted only to the RVs finds P 1313 d (bootstrap 1203–1287–1318;
+  95% within 10% of the astrometric 1267 d). Its eccentricity (0.83–0.97) and amplitude
+  (19–60 km/s) are poorly pinned, because periastron is sparsely sampled. The astrometric shape
+  is only Δχ² 2.9 worse with three fewer free parameters, so the two agree.
+- **DR4's line-integral orbit** from the same spectra: K 21.1 ± 1.2 km/s, P 1268 d, e 0.77,
+  ω 242° (the astrometric ω + 180° = 244°). Same data, different method; it agrees.
+- **Single-lined?** DR4's `fraction_double_lined` is 0.0 (no transit flagged double-lined);
+  `vbroad` is not given; `rv_renormalised_gof` is 12.8 (expected for a star whose velocity
+  changes); 7 of 39 transits were deblended from a neighbour's spectrum in the line-integral
+  analysis. Nothing points to a second set of lines, but Gaia's RVS spectra are low resolution
+  and a companion ≥ 3 mag fainter would not show. A ground-based spectrum is the real test.
+- **Mass without the parallax**: 1.32–1.50–1.70 Msun (29% below 1.4), from K, P, e, the
+  astrometric inclination and m1. Consistent with the astrometric 1.51–1.58–1.66; it confirms
+  the scale of the astrometric mass to ~7% but does not by itself rule out a white dwarf.
+- **DR3**: an AstroSpectroSB1 orbit, P 1125 ± 32 d, e 0.78, a0 5.37 mas, parallax 2.81 mas,
+  K 23.3 km/s. Its dark-companion mass would be 1.76 Msun (higher, mostly because the shorter
+  period enters as 1/P²). DR3 had less than one orbit, so the DR4 period is the one to trust.
+  It is in none of the DR3 lists checked (El-Badry 2024 and its 60 follow-up targets, Shahaf
+  2023 and 2024, Andrews 2022) and no paper mentions its id (check 2). The likely reason it was
+  missed: Shahaf et al. 2023, whose sample El-Badry et al. followed up, removed every DR3 orbit
+  with P > 1000 d (their Sect. 2, "longer than the time span of the data"), and DR3's period
+  for this star was 1125 d. El-Badry et al. added some P > 1000 d targets by hand; this was not
+  one of them. Why Andrews et al. 2022 did not list it was not checked.
+- **DR4's "combination rejected" flags** (bits 49, 54, 55): DR4 tried an astrometric + RV joint
+  orbit and rejected it for a large goodness-of-fit. This is not specific: the same bits are set
+  on 1,171,871 of the 1,172,059 Orbital solutions DR4 tried to combine, including all 15 of
+  El-Badry's neutron-star candidates and the 6 solid black holes it tried. It carries no
+  information about this source.
+- **SED**: 2MASS J H Ks 11.13 / 10.83 / 10.79, AllWISE W1 W2 W3 10.74 / 10.77 / 10.72 ± 0.10 (W4
+  only an upper limit). Ks − W3 = 0.07 ± 0.10: a plain photosphere, no infrared excess, so no
+  dusty disc or cool luminous companion; J − Ks 0.34 fits a G dwarf. The optical and UV are
+  covered above. A cool red dwarf in an inner pair (≤ 0.3 Msun) would add ~3% in Ks (0.03 mag),
+  which these data cannot see. Gaia's spectra give Teff 6408 K, log g 4.0, [M/H] −0.45 (GSP-Spec)
+  or 5919 K, 3.94, −0.69 (GSP-Phot): metal-poor and possibly slightly evolved. DR3's isochrone
+  mass was 1.08 Msun against DR4's 0.95 (0.88–1.04). If 1.08 is right, the dark mass rises from
+  1.58 to ~1.67 Msun; the m1 uncertainty for this star pushes the mass up, not down.
+
+### Check 5: control test
+
+The first version's control was weak: all 14 "refuted" rows of the DR4 black-hole table that
+reach catalogue step 5 have P < 130 d, so the period rule puts them in tier E and the refit is
+never tested. This time the per-visit refit was run on six refuted rows *with the period rule
+switched off*, and on two solid rows in the same period range (`control.py`,
+`results/gaia_bh/gaia_ns_control.csv`).
+
+| Row | DR4 verdict | P (d) | significance | refit |
+|---|---|---:|---:|---|
+| Gaia-BHOI-122 | refuted, bad bootstrap | 124 | 16.8 | fail (search prefers 3545 d; bootstrap; scan-angle fakes; jackknife). DR4's χ² was not reproduced (99.5 vs 80.5), so this one is not a clean test |
+| Gaia-BHOI-050 | refuted, bad bootstrap | 107 | 17.3 | fail (bootstrap: 73% at P, criterion fails) |
+| Gaia-BHOI-089 | refuted, bad bootstrap | 83 | 14.7 | fail (bootstrap 52%; jackknife) |
+| Gaia-BHOI-060 | refuted, bad bootstrap | 42 | 12.6 | fail (search prefers 404 d; bootstrap; scan-angle fakes; jackknife) |
+| Gaia-BHOI-069 | refuted, RVs do not move | 42 | 15.3 | fail (bootstrap criterion; scan-angle fakes 5%) |
+| Gaia-BHOI-087 | refuted, bad bootstrap | 1746 | 7.5 | fail (bootstrap: 17% at P) |
+| Gaia-BH22 | solid | 104 | 16.6 | pass |
+| Gaia-BH11 | solid | 164 | 22.2 | pass |
+
+So the refit rejects all six known-bad orbits and keeps both known-good ones, without help from
+the period rule. Limits, stated plainly: the numbers are small; five of the six were refuted by
+DR4 for a bad bootstrap and my bootstrap test copies DR4's criterion, so for those this mostly
+shows the re-implementation agrees with DR4; and only one control (BHOI-087) has a long period
+like the shortlist, and it is below the significance cut anyway. There is no refuted row with a
+long period *and* high significance to test against. So the refit is shown to catch orbits that
+fall apart under resampling; it is not shown to catch a long-period orbit that is stable but
+wrong (for example a systematic shared by all transits). For that, only spectra will do.
+
+### Check 6: what a hostile referee would raise
+
+- **Lighter companions measured high** (`upscatter.py`). Companions of 1.0–1.4 Msun far
+  outnumber heavier ones, so a 1.4 cut on a noisy mass lets some through. Among long-period
+  (≥ 130 d) orbits that pass the quality cuts around main-sequence stars of ≤ 1.2 Msun, a rough
+  count by mass precision (log-width s of the catalogue mass) gives:
+
+  | mass precision s | above the cut (16th pct > 1.4) | expected from lighter companions measured high |
+  |---|---:|---:|
+  | < 0.05 | 10 | 1.5 |
+  | 0.05–0.08 | 10 | 1.6 |
+  | 0.08–0.12 | 14 | 2.8 |
+  | > 0.12 | 24 | 29.9 |
+
+  The estimate is crude and errs high (it treats each source's measured mass as its true mass),
+  but the pattern is clear: precise masses are mostly genuine (roughly one in six could be
+  scatter), imprecise ones are not distinguishable from scatter. New rule: s > 0.12 is a B doubt.
+  It moved 4483329000943305344 (s 0.20) to B and adds a doubt to 1339962382546739072 (0.18). The
+  A tier now has s = 0.045 (6687541573416724608), 0.052 (3723361785181985280) and 0.11
+  (5256040690352632064).
+- **Scan-angle artefacts**: DR4's scan-angle residual test (3rd/5th harmonics) is 0.9–2.5 sigma
+  for eight of the ten, 5.2 for 5805568321200905728 (B) and 6.7 for 1319279645410447744 (C).
+  None has a period within 3% of a scan-law period or in a pile-up (excess 0.5–1.6).
+- **Blends within 2″**: DR4 lists a neighbour within 5″ only for 1826472402163269120 (1.46″,
+  3.9 mag fainter; B). `ipd_frac_multi_peak` and `ipd_frac_odd_win` are 0 for all ten (no
+  double-peaked images). The DR3 cones agree: 1826…'s neighbour is G 20.0 at 1.47″, with a parallax
+  (0.89 vs 0.94 mas) that makes it plausibly a wide physical companion (~1,500 au). It is
+  4 mag fainter and passes DR4's blend-model test, but it is the one shortlist star where a
+  faint neighbour could bias some transits. 4483… has a G 18.1 source at 5.3″, outside the
+  image window.
+- **RUWE**: DR4's `gaia_source` gives no RUWE for these (it is empty for sources with an
+  orbital solution). The orbit fits themselves are good: DR4 goodness-of-fit −1.3 to +2.7 (all
+  below the LARGE_GOF flag at 10), transit-level unit-weight error 0.89–1.08, and the per-visit
+  refits reproduce DR4's χ² exactly.
+- **Period against the baseline**: the per-visit data span 1739–1854 d. P/span is 0.35–0.69 for
+  the A and B tiers (1.5 to 3 orbits covered). The two C sources at ~1716 d see barely one orbit.
+  4483329000943305344 sits within 0.4% of two years; no Gaia artefact is known there and there
+  is no pile-up, so it is noted only. No period is near one year or its fractions.
+- **Primary mass for metal-poor stars**: see check 1. A 15% lighter m1 lowers m2 by 3–7%.
+- **DR4's "combination rejected" flags** on 6687541573416724608: uninformative, see check 4.
+- **Joint vs astrometric masses**: DR4's mass for a joint astrometric + RV solution comes from
+  the RV swing. That is how 1850894135919411840 fell (check 1). In tier D (not refit), five
+  sources have DR4 16th percentiles ≤ 1.4 (none with a median ≤ 1.4); they are untouched because
+  the new rule applies only to refit sources.
+
+### Not verified
+
+- **ADS**: not searched (needs a token). Citations of the ten ids in papers not on arXiv, or
+  in arXiv papers outside the listings checked, would be missed.
+- **CDS SIMBAD/VizieR** were down; mirrors were used. A mirror could lag CDS by days.
+- **arXiv after 3 Dec**: the 4 Dec listing was not out. The "neutron star" + "Gaia" search was
+  rate-limited.
+- **Mueller-Horn et al. 2026**: only the VizieR table was used; the paper was not read.
+- **Shahaf 2023's full table** came from the earlier session and was not re-fetched.
+- **No spectra**: nothing here can tell a neutron star from a cool massive white dwarf or a
+  white-dwarf pair. That needs UV spectroscopy of a hot companion (none is seen), or a mass
+  above ~1.4 that holds up under ground-based RVs. Ground-based RVs of 6687541573416724608
+  (G 12.1, southern, dec −40°) would pin K and the mass without the parallax.
+- **Control size**: 6 negatives and 2 positives; no refuted long-period orbit with high
+  significance exists to test against.
+- **Up-scatter estimate**: crude (measured masses used as true masses), probably errs high.
+- **All-catalogue VizieR cones** were cut off mid-file for four of the ten (3723…, 1339…,
+  1319…, 2820…); the targeted queries listed above did complete for all ten on both mirrors.
+- **GALEX FUV limits**: no per-source limit computed; the survey's typical ~19.9 AB was used.
+- **SDSS spectra** for 1319… and 1339…, TESS / ZTF light curves, 4XMM-DR14 and CSC 2.1: not
+  checked.
+
+## Reproduce
+
+```
+export ODDBALL_DATA=/path/to/data
+uv run python -I spikes/gaia_bh/ns_search/fetch_nss.py          # DR4 NSS tables (~1.6 GB)
+uv run python -I spikes/gaia_bh/ns_search/lit.py                # literature lists -> results/
+uv run python -I spikes/gaia_bh/ns_search/select_dark.py        # stage 1 (add --reuse-mc to reuse draws)
+uv run python -I spikes/gaia_bh/ns_search/fetch_stage2.py       # gaia_source etc. for the 129
+uv run python -I spikes/gaia_bh/ns_search/vet.py
+uv run python -I spikes/gaia_bh/ns_search/lit_check.py          # SIMBAD
+uv run python -I spikes/gaia_bh/ns_search/dr3_nss.py            # DR3 orbits (AIP TAP)
+uv run python -I spikes/gaia_bh/ns_search/rv_epochs.py          # Gaia epoch RVs
+uv run python -I spikes/gaia_bh/ns_search/epochs_fetch.py <ids> # per-visit astrometry
+uv run python -I spikes/gaia_bh/ns_search/refit.py <id> [--solution-type AstroSpectroSB1]
+uv run python -I spikes/gaia_bh/ns_search/lc_gaia.py <ids>
+uv run python -I spikes/gaia_bh/ns_search/neighbours.py <ids>
+uv run python -I spikes/gaia_bh/ns_search/recovery.py
+uv run python -I spikes/gaia_bh/ns_search/mass_cov.py          # covariance masses (verification)
+uv run python -I spikes/gaia_bh/ns_search/rv_standout.py        # RV shape test, 6687541573416724608
+uv run python -I spikes/gaia_bh/ns_search/upscatter.py          # up-scatter count by mass precision
+OPENBLAS_NUM_THREADS=1 uv run python -I spikes/gaia_bh/ns_search/refit.py <control id>  # x8
+uv run python -I spikes/gaia_bh/ns_search/control.py            # control refits -> results/
+uv run python -I spikes/gaia_bh/ns_search/uv_check.py           # GALEX NUV vs El-Badry 2024 stars
+uv run python -I spikes/gaia_bh/ns_search/lit_muellerhorn.py    # Mueller-Horn 2026 cross-match
+uv run python -I spikes/gaia_bh/ns_search/make_candidates.py
+uv run python -I spikes/gaia_bh/ns_search/figures.py
+uv run pytest spikes/gaia_bh/ns_search
+```
