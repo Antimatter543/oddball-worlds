@@ -19,6 +19,31 @@ argued with:
   vetting, not refit (cap of ten refits).
 * ``X``  removed by a stage-2 hard exclusion (listed so the cut is visible).
 
+Added in the verification pass (2026-12-04), see ``dr4_mass_verdict``: DR4's own published
+companion mass (``nss_masses``; for joint astrometric + RV solutions it is driven by the RV
+amplitude) is checked too. A median at or below 1.4 sends a refit source to C; a 16th
+percentile at or below 1.4 is a B doubt. Before this rule 1850894135919411840 was B with
+an astrometry-only mass of 1.50-1.56-1.62, while DR4's own mass for it is 1.20-1.39-1.59.
+Also added then: a catalogue mass with log-width (ln p84 - ln p16)/2 above ``upscatter.S_MAX``
+(0.12) is a B doubt, because at that precision the number of sources above the 1.4 cut is no
+larger than the number expected from lighter companions measured high (``upscatter.py``).
+
+Mass columns (all for a dark companion, Msun, percentiles 16-50-84):
+
+* ``m2_cat_*``     catalogue Monte Carlo (``select_dark.mc_masses``): DR4's published a0,
+                   parallax (own bias + 7 uas) and P drawn independently, m1 split-normal.
+                   The primary mass of the write-up.
+* ``dr4_m2_*``     DR4's own ``nss_masses`` (m2_lower, m2, m2_upper; method in
+                   ``dr4_mass_method``).
+* ``m2_cov_*``     12-parameter linearised covariance of the per-visit fit
+                   (``mass_cov.py``), draws in Thiele-Innes space (refit sources only).
+* ``refit_boot_m2_*`` bootstrap of the per-visit refit (``refit.py``; a stability check: its
+                   centre sits a few % high because resampled a0 is biased upwards).
+* ``rvs_li_*``     DR4's line-integral RV orbit (``rvs_two_body_orbit``), where it exists; K
+                   over the dark-companion prediction in ``rvs_li_k_over_pred``.
+* ``rv_k_m2_*``    from the Gaia epoch-RV amplitude K, P, e, the astrometric inclination and
+                   m1, without the parallax or a0 (``rv_standout.py``; where run).
+
 Before the refit rules: a source whose Gaia epoch RVs (independent of an ``Orbital`` solution;
 ``rv_epochs.py``) move > 3 sigma less than a dark companion needs goes to C (E if short-period),
 whatever else it passes. Agreement (within 2 sigma, error < 30% of the prediction) is noted in
@@ -44,8 +69,9 @@ sys.path.insert(0, str(HERE.parent / "deepdive_099"))
 
 import numpy as np
 import pandas as pd
-from common import OUT, RESULTS
+from common import OUT, RESULTS, SUB
 from pileup import excess
+from upscatter import S_MAX, log_width
 
 OUTD = OUT / "ns_search"
 REFIT = OUTD / "refit"
@@ -60,6 +86,16 @@ def chi2_no_jitter(sid: int, solution_type: str) -> tuple[float, float]:
     p5, ti = published_params(row, tr.ra0.iloc[0], tr.dec0.iloc[0])
     r = b.w - model_w(b, p5, ti, row.period, row.eccentricity, row.t_periastron)
     return float(np.sum((r / b.sig) ** 2)), float(row.obj_func_value)
+
+
+def dr4_mass_verdict(m2_p50, m2_p16, limit: float = 1.4) -> str:
+    """DR4's own companion mass against the limit: "fail" if its median is at or below it,
+    "doubt" if only its 16th percentile is, else "ok" (also "ok" when DR4 gives no mass)."""
+    if pd.notna(m2_p50) and m2_p50 <= limit:
+        return "fail"
+    if pd.notna(m2_p16) and m2_p16 <= limit:
+        return "doubt"
+    return "ok"
 
 
 def refit_summary(sid: int, period: float, solution_type: str) -> dict:
@@ -84,8 +120,8 @@ def refit_summary(sid: int, period: float, solution_type: str) -> dict:
         "refit_boot_frac_at_P": r["bootstrap"]["frac_within_3pct"],
         "refit_boot_paper_pass": r["bootstrap"]["paper_criterion_pass"],
         "refit_blend_dchi2": blend_dchi,
-        "refit_m2_p16": q[1], "refit_m2_p50": q[2], "refit_m2_p84": q[3],
-        "refit_frac_m2_lt_1p4": m.get("frac_m2_lt_1p4", np.nan),
+        "refit_boot_m2_p16": q[1], "refit_boot_m2_p50": q[2], "refit_boot_m2_p84": q[3],
+        "refit_boot_m2_frac_lt_1p4": m.get("frac_m2_lt_1p4", np.nan),
     }  # fmt: skip
     # the jackknife: every drop-one-year search must still find the same peak, i.e. within half
     # a frequency resolution element (0.5 / span) of P. (A 3% window is too tight for P ~ 1000 d:
@@ -140,8 +176,10 @@ def main():
                "period_err_d": r.period_error, "ecc": r.eccentricity,
                "a0_mas": r.semi_major_axis, "significance": r.significance,
                "m1": r.m1, "m1_lo": r.m1_lower, "m1_hi": r.m1_upper,
-               "m2_p16": r.m2_mc_p16, "m2_p50": r.m2_mc_p50, "m2_p84": r.m2_mc_p84,
-               "frac_m2_lt_1p4": r.frac_m2_lt_1p4,
+               "m2_cat_p16": r.m2_mc_p16, "m2_cat_p50": r.m2_mc_p50, "m2_cat_p84": r.m2_mc_p84,
+               "m2_cat_frac_lt_1p4": r.frac_m2_lt_1p4,
+               "dr4_mass_method": r.combination_method, "dr4_m2_p16": r.m2_lower,
+               "dr4_m2_p50": r.m2, "dr4_m2_p84": r.m2_upper,
                "near_scan_law": r.near_scan_law, "pileup_excess": r.pileup_excess,
                "scan_ampl35_over_err": r.ss_astro_scanangle_ampl35_over_error,
                "rv_n_transits": r.gs_rv_nb_transits, "rv_scatter_ratio": r.rv_scatter_ratio,
@@ -151,7 +189,7 @@ def main():
                "in_shahaf24_table": r.in_shahaf24_wd_table,
                "dr3_solution_type": r.dr3_solution_type, "dr3_period_d": r.dr3_period_d,
                "dr3_a0_mas": r.dr3_a0_mas, "dr3_k1_kms": r.dr3_k1_kms,
-               "hard_exclusion": r.hard_exclusion}  # fmt: skip
+               "k1_pred_dark": r.k1_pred, "hard_exclusion": r.hard_exclusion}  # fmt: skip
         rec.update(refit_summary(r.source_id, r.period, r.solution_type))
         s = lc.get(str(r.source_id))
         if s:
@@ -173,6 +211,32 @@ def main():
         c = c.merge(nb[["source_id", "n_neighbours_5as", "closest_sep", "closest_dG"]]
                     .rename(columns={"closest_sep": "neighbour_sep_arcsec",
                                      "closest_dG": "neighbour_dG"}), on="source_id", how="left")  # fmt: skip
+    cov_f = OUTD / "mass_cov.parquet"
+    if cov_f.exists():
+        cv = pd.read_parquet(cov_f)
+        cv = cv.rename(columns={"m2cov_p16": "m2_cov_p16", "m2cov_p50": "m2_cov_p50",
+                                "m2cov_p84": "m2_cov_p84", "m2cov_frac_lt_1p4": "m2_cov_frac_lt_1p4"})  # fmt: skip
+        c = c.merge(cv[["source_id", "m2_cov_p16", "m2_cov_p50", "m2_cov_p84",
+                        "m2_cov_frac_lt_1p4"]], on="source_id", how="left")  # fmt: skip
+    # DR4's line-integral RV orbits (rvs_two_body_orbit, Bashi et al. arXiv:2612.02782): K from
+    # the RVS cross-correlation functions summed along the orbit; same spectra as the epoch RVs,
+    # different method. Fetched with bucket.cached_rows(..., tag="ns_s5") (verification pass).
+    li_f = SUB / "RvsTwoBodyOrbit__ns_s5.parquet"
+    if li_f.exists():
+        li = pd.read_parquet(li_f).rename(columns={
+            "semi_amplitude_primary": "rvs_li_k", "semi_amplitude_primary_error": "rvs_li_k_err",
+            "period": "rvs_li_period", "eccentricity": "rvs_li_ecc"})  # fmt: skip
+        c = c.merge(li[["source_id", "rvs_li_k", "rvs_li_k_err", "rvs_li_period", "rvs_li_ecc"]],
+                    on="source_id", how="left")  # fmt: skip
+        c["rvs_li_k_over_pred"] = c.rvs_li_k / c.k1_pred_dark
+    rvk = []
+    for f in sorted(OUTD.glob("rv_standout_*.json")):
+        j = json.loads(f.read_text())["mass_from_K"]
+        rvk.append({"source_id": int(f.stem.rsplit("_", 1)[1]), "rv_k_m2_p16": j["m2_p16_50_84"][0],
+                    "rv_k_m2_p50": j["m2_p16_50_84"][1], "rv_k_m2_p84": j["m2_p16_50_84"][2],
+                    "rv_k_m2_frac_lt_1p4": j["frac_lt_1p4"]})  # fmt: skip
+    if rvk:
+        c = c.merge(pd.DataFrame(rvk), on="source_id", how="left")
     # an independent RV test (Orbital solution, Gaia epoch RVs) that the star moves > 3 sigma less
     # than a dark companion needs refutes the dark-companion reading
     indep = c.rv_epochs_independent.astype("boolean").fillna(False).astype(bool)
@@ -191,6 +255,12 @@ def main():
         elif rv_bad[i]:
             tier.append("E" if short[i] else "C")
             why.append(f"refuted: {rv_note} ({x.rv_epochs_sigma_below_pred:.0f} sigma below)")
+        elif has_refit[i] and dr4_mass_verdict(x.dr4_m2_p50, x.dr4_m2_p16) == "fail":
+            tier.append("C")
+            why.append(f"DR4's own mass ({x.dr4_mass_method}) {x.dr4_m2_p16:.2f}-{x.dr4_m2_p50:.2f}-"
+                       f"{x.dr4_m2_p84:.2f}: median <= 1.4 (astrometry-only "
+                       f"{x.m2_cat_p16:.2f}-{x.m2_cat_p50:.2f}-{x.m2_cat_p84:.2f})"
+                       + ("" if x.refit_pass else "; refit also fails"))  # fmt: skip
         elif has_refit[i] and not x.refit_pass:
             fails = [k for k, ok in (("published chi2 not reproduced", x.refit_reproduced),
                                      ("global search prefers another period", x.refit_best_matches),
@@ -203,8 +273,14 @@ def main():
             why.append("refit fails: " + "; ".join(fails))
         elif has_refit[i]:
             doubts = []
-            if x.refit_m2_p16 < 1.4:
-                doubts.append(f"refit mass 16th pct {x.refit_m2_p16:.2f} < 1.4")
+            if x.refit_boot_m2_p16 < 1.4:
+                doubts.append(f"refit mass 16th pct {x.refit_boot_m2_p16:.2f} < 1.4")
+            s_m = float(log_width(x.m2_cat_p16, x.m2_cat_p84))
+            if s_m > S_MAX:
+                doubts.append(f"mass too uncertain (log-width {s_m:.2f} > {S_MAX}): lighter "
+                              "companions measured high could explain it")  # fmt: skip
+            if dr4_mass_verdict(x.dr4_m2_p50, x.dr4_m2_p16) == "doubt":
+                doubts.append(f"DR4's own mass 16th pct {x.dr4_m2_p16:.2f} <= 1.4")
             if x.scan_ampl35_over_err > 5:
                 doubts.append(f"scan-angle amplitude {x.scan_ampl35_over_err:.1f} sigma (> 5)")
             if x.get("neighbour_sep_arcsec", np.nan) < 2 and x.get("neighbour_dG", np.nan) < 5:
@@ -238,8 +314,8 @@ def main():
     c.to_csv(RESULTS / "gaia_ns_candidates.csv", index=False, float_format="%.5g")
     pd.set_option("display.width", 250)
     print(c.tier.value_counts().sort_index().to_string())
-    cols = ["source_id", "tier", "reason", "distance_pc", "G", "period_d", "m1", "m2_p16",
-            "refit_m2_p16", "refit_m2_p50", "significance"]  # fmt: skip
+    cols = ["source_id", "tier", "reason", "distance_pc", "G", "period_d", "m1", "m2_cat_p16",
+            "dr4_m2_p16", "dr4_m2_p50", "refit_boot_m2_p16", "significance"]  # fmt: skip
     print(c[c.tier <= "C"][[k for k in cols if k in c]].to_string())
 
 

@@ -95,7 +95,7 @@ def m1m2():
                label="DR4 BH table rows")  # fmt: skip
     for tier, col, mk in (("A", ORANGE, "*"), ("B", BLUE, "D"), ("C", INK2, "o")):
         x = cand[cand.tier == tier]
-        ax.scatter(x.m1, x.m2_p16, s=90 if mk == "*" else 30, color=col, edgecolor="white",
+        ax.scatter(x.m1, x.m2_cat_p16, s=90 if mk == "*" else 30, color=col, edgecolor="white",
                    lw=0.8, marker=mk, label=f"shortlist tier {tier} ({len(x)})", zorder=5)  # fmt: skip
     q = np.linspace(0.08, 2.5, 50)
     ax.plot(q, q, color=INK2, lw=0.8, ls="--")
