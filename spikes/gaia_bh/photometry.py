@@ -45,7 +45,7 @@ def dwarfs() -> pd.DataFrame:
         if c != "SpT":
             d[c] = pd.to_numeric(d[c].str.rstrip(":"), errors="coerce")
     d["MG"] = d["M_G"].fillna(d["Mv"] + d["G-V"].fillna(0.0))
-    d["G-Ks"] = d["V-Ks"] - d["G-V"]
+    d["G-Ks"] = d["G-V"] + d["V-Ks"]  # G - Ks = (G - V) + (V - Ks)
     return d
 
 

@@ -220,6 +220,13 @@ def build() -> pd.DataFrame:
                 f"{s_}@{t_ + GAIA_T0_JD - 2400000.5:.0f}:{d_:+.1f}" for s_, t_, d_ in
                 zip(x.survey, x.t, res, strict=True))  # fmt: skip
             o["ext_minus_gaia_model_rms"] = float(np.sqrt(np.mean(res**2)))
+            # phase drift when the Gaia period is carried back to these dates (in orbits)
+            o["ext_phase_err"] = float(
+                np.max(np.abs(x.t.to_numpy(float) - e.obs_time_rv.mean()))
+                / r.period
+                * r.period_error
+                / r.period
+            )
         # --- excess light: CMD and a hidden normal star --------------------------------------
         ms = ph.ms_by_colour(r.bp_rp_dereddened)
         o["ms_MG_at_colour"] = ms["MG"]
@@ -322,6 +329,9 @@ def build() -> pd.DataFrame:
             rel = np.hypot(df[f"{pre}_A_err"] / df[f"{pre}_A"].abs(),
                            (df.K_ast_hi - df.K_ast_lo) / 2 / df.K_ast)  # fmt: skip
             df[f"{pre}_ratio_err"] = ratio * rel
+    # the same ratio without the parallax zero-point correction (sensitivity to that correction)
+    plx_raw = bh_table().set_index("source_id").loc[df.source_id, "parallax"].to_numpy()
+    df["gaia_rv_ratio_rawplx"] = df.gaia_rv_ratio * plx_raw * df.dist_pc / 1000
     if epochs_out:
         ee = pd.concat(epochs_out, ignore_index=True)
         per = bh.set_index("source_id")
