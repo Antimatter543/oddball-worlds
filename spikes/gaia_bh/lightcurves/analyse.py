@@ -47,6 +47,7 @@ warnings.filterwarnings("ignore")
 SIG_P = 0.01  # empirical false-alarm level for "signal at P or P/2"
 SIG_SNR = 4.0  # and amplitude / error
 FAP_BEST = 1e-3  # Baluev FAP for "a periodic signal exists"
+FAKE = {"fakeA": 1.37, "fakeB": 0.73}  # null-control periods, as multiples of P_orb
 
 
 # ------------------------------------------------------------------ orbit geometry
@@ -82,6 +83,10 @@ def expected_ellipsoidal(row, src) -> dict:
     r_lum = float(ph.radius_from_lum(row.M_G0, teff)) if np.isfinite(row.M_G0) else np.nan
     r_logg = float(ph.radius_from_logg(m1, logg)) if np.isfinite(m1) and np.isfinite(logg) else np.nan
     out.update(R1_lum=r_lum, R1_logg=r_logg, teff=teff, logg=logg)
+    # sanity: GSP-Phot logg of very cool / dusty stars can be wild; keep radii in 0.05-3000 Rsun
+    r_lum = r_lum if np.isfinite(r_lum) and 0.05 < r_lum < 3000 else np.nan
+    r_logg = r_logg if np.isfinite(r_logg) and 0.05 < r_logg < 3000 else np.nan
+    out.update(R1_lum=r_lum, R1_logg=r_logg)
     r1 = r_lum if np.isfinite(r_lum) else r_logg
     out["R1_used"] = r1
     if not (np.isfinite(m1) and np.isfinite(m2) and np.isfinite(r1)):
@@ -159,6 +164,16 @@ def analyse_series(s, P, rng_seed=0) -> dict:
     for key in ("P", "P2"):
         rec[f"det_{key}"] = bool(rec[f"testable_{key}"] and rec[f"p_emp_{key}"] <= SIG_P
                                  and rec[f"amp_{key}"] >= SIG_SNR * rec[f"amp_{key}_err"])  # fmt: skip
+    # null control: the identical test at two periods with no reason to carry a signal
+    for tag, mult in FAKE.items():
+        Pf = P * mult
+        of = pg.orbital_test(t, y, Pf, n_trials=200, rng=np.random.default_rng(rng_seed + 7))
+        if s.survey == "tess":
+            of["testable_P"] = s.segment_d >= 1.5 * Pf
+            of["testable_P2"] = s.segment_d >= 0.75 * Pf
+        for key in ("P", "P2"):
+            rec[f"det_{key}_{tag}"] = bool(of[f"testable_{key}"] and of[f"p_emp_{key}"] <= SIG_P
+                                           and of[f"amp_{key}"] >= SIG_SNR * of[f"amp_{key}_err"])  # fmt: skip
     return rec
 
 
@@ -202,7 +217,7 @@ def summarise(row, srec: pd.DataFrame, ell: dict, cov: dict, blend: dict, cats: 
         out[f"det_{key}_surveys"] = ",".join(fams_det)
         out[f"testable_{key}_surveys"] = ",".join(fams_test)
         # best (smallest) 95% limit among testable series, and the largest detected amplitude
-        t_ = usable[usable[f"testable_{key}"]] if len(usable) else usable
+        t_ = usable[usable[f"testable_{key}"].astype(bool)].dropna(subset=[f"ul95_{key}"]) if len(usable) else usable
         out[f"ul95_{key}_best_mag"] = float(t_[f"ul95_{key}"].min()) if len(t_) else np.nan
         out[f"ul95_{key}_best_survey"] = (t_.loc[t_[f"ul95_{key}"].idxmin(), "survey"] + "/"
                                           + t_.loc[t_[f"ul95_{key}"].idxmin(), "band"]) if len(t_) else ""  # fmt: skip
@@ -211,11 +226,12 @@ def summarise(row, srec: pd.DataFrame, ell: dict, cov: dict, blend: dict, cats: 
                                                f"{r[f'amp_{key}_err'] * 1000:.0f}" for _, r in d_.iterrows())
                                      if len(d_) else "")  # fmt: skip
     # eclipse signature at P
-    if len(usable):
-        dz = usable.sort_values("dip_z", ascending=False).iloc[0]
+    if len(usable) and usable.testable_P.astype(bool).any():
+        dz = usable[usable.testable_P.astype(bool)].sort_values("dip_z", ascending=False).iloc[0]
         out.update(dip_z_max=float(dz.dip_z), dip_depth_mag=float(dz.dip_depth),
                    dip_survey=f"{dz.survey}/{dz.band}", faint_tail_max=float(usable.faint_tail.max()))  # fmt: skip
-        out["dip_surveys_z5"] = ",".join(sorted(set(usable.survey[usable.dip_z >= 5])))
+        tp_ = usable[usable.testable_P.astype(bool)]
+        out["dip_surveys_z5"] = ",".join(sorted(set(tp_.survey[tp_.dip_z >= 5])))
     out.update({k: ell.get(k) for k in ("R1_used", "R1_lum", "R1_logg", "a_rsun", "fill", "m2_used",
                                          "pred_ell_mag", "pred_ell_peri_mag", "pred_ell_mag_hiR")})  # fmt: skip
     pe = ell.get("pred_ell_mag", np.nan)
@@ -293,7 +309,7 @@ def main(argv=None):
             # which conjunction holds the deepest minimum (only meaningful when omega is known,
             # i.e. SB1 / AstroSpectroSB1; for pure astrometric orbits omega is +-180 deg)
             lab = []
-            for _, r in d_.iterrows():
+            for _, r in d_[d_.det_P].iterrows():  # unequal minima only where the P term is real
                 dd = [abs(((r.min1_phase * row.P_d - c) / row.P_d + 0.5) % 1 - 0.5) for c in tc]
                 k = int(np.argmin(dd))
                 lab.append(f"{r.survey}/{r.band}:{'star-behind' if k == 0 else 'star-in-front'}"
