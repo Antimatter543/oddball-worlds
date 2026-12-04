@@ -498,10 +498,13 @@ The question for each survivor: could the "dark" companion be
 ## What was not checked, and what failed
 
 - **No spectra, no new RVs.** Ground-based RV archives (APOGEE, LAMOST, GALAH, RAVE, SB9) were
-  searched on 2026-12-04: one LAMOST epoch for 1850894135919411840, nothing for the others. Only Gaia's own epoch RVs, which exist for G ≲ 14.5:
+  searched on 2026-12-04: one LAMOST epoch for 1850894135919411840, nothing for the others.
+  Extended later the same day to SDSS-V DR19, Gaia-ESO and the ESO, MAST and Keck archives
+  (Archive sweep, below): still nothing else. Only Gaia's own epoch RVs, which exist for G ≲ 14.5:
   2 of 10 refit sources.
 - **No UV, IR, X-ray or radio checks** (GALEX for hot white dwarfs, WISE excess, eROSITA) in
-  the first pass. Done on 2026-12-04 for the ten; see Verification, check 3.
+  the first pass. Done on 2026-12-04 for the ten; see Verification, check 3 (UV, IR) and
+  Archive sweep (X-ray, radio, gamma rays, pulsars).
 - **Light curves**: Gaia DR4 G-band epoch photometry only (~70–120 points over ~1,900 days) for
   the 10 refit sources. No TESS, ZTF or ASAS-SN. At periods of 650–1,700 d a dark companion
   predicts no photometric signal, so this only looks for signs of a hidden inner binary
@@ -829,9 +832,240 @@ wrong (for example a systematic shared by all transits). For that, only spectra 
 - **Up-scatter estimate**: crude (measured masses used as true masses), probably errs high.
 - **All-catalogue VizieR cones** were cut off mid-file for four of the ten (3723…, 1339…,
   1319…, 2820…); the targeted queries listed above did complete for all ten on both mirrors.
+  Completed journal by journal in the Archive sweep below.
 - **GALEX FUV limits**: no per-source limit computed; the survey's typical ~19.9 AB was used.
-- **SDSS spectra** for 1319… and 1339…, TESS / ZTF light curves, 4XMM-DR14 and CSC 2.1: not
-  checked.
+- **SDSS spectra**, 5XMM-DR15 (which supersedes 4XMM-DR14) and CSC 2.2: checked in the Archive
+  sweep below (nothing). TESS / ZTF light curves: not checked.
+
+## Archive sweep, 4 Dec 2026
+
+The question: what observations of the ten already sit in public archives, and does any of them
+tell a neutron star from a white dwarf or from a hidden pair of normal stars? Code:
+`archive_sweep.py` (tests in `test_archive_sweep.py`). Output:
+- `results/gaia_bh/gaia_ns_archives.csv`: one row per target × archive, with status, detail
+  and the positive control.
+- `results/gaia_bh/gaia_ns_archive_rvs.csv`: every independent RV against the orbit's
+  prediction.
+- `results/gaia_bh/gaia_ns_rv_forecast_6687541573416724608.csv`: the predicted RV curve of
+  6687541573416724608 and its observability from La Silla.
+
+**Short answer: no.** No archive searched holds a spectrum of nine of the ten, apart from Gaia's
+own. The tenth (1850894135919411840) has one low-resolution LAMOST spectrum. No X-ray, radio or
+gamma-ray source sits at any of them, but that does not argue against a neutron star (see
+"What the non-detections mean"). Nothing here changes any candidate's tier.
+
+**How the statuses are worded.** Each archive gets one of:
+- *found / detected*: something is there.
+- *not found / covered, not detected*: the survey or pointing covers the star and nothing is there.
+- *not in footprint / not covered*: the survey never looked there. This is not the same as a
+  non-detection.
+- *unreachable*: the service refused or timed out. This is never read as "no data".
+
+**Positive controls.** Every query had one, and every one passed except Gemini, which refused
+anonymous access. Two kinds were used. In a self-row control, the first row of the table, searched
+for at its own position, must come back. In a named-object control, a star known to be in the
+archive must be found:
+- ESO: HD 10180, 372 raw science frames, 184 Phase 3 products.
+- MAST and Keck: HD 209458.
+- SIMBAD: HD 10180.
+- X-ray catalogues: AB Dor in eRASS1, 2SXPS, LSXPS, 5XMM-DR15, XMM slew and 2RXS; θ¹ Ori C in
+  the CSC 2.2.
+- ATNF (HEASARC copy and the live form) and Fermi: PSR J0437−4715, which falls inside its 4FGL
+  ellipse.
+- LAMOST: 1850894135919411840's own spectrum.
+- GALAH, APOGEE and SDSS-V: a Gaia id taken from each table.
+- All-VizieR cones: each target's own Gaia DR3 row, plus a known journal table (below).
+
+The `control` column in the CSV records each one.
+
+### Table
+
+Codes:
+- `–`: covered or searched, nothing there.
+- `nf`: not in the survey's footprint.
+- `nc`: no pointing covers the star.
+- `UNR`: unreachable.
+
+Spectra columns: GALAH DR4, APOGEE DR17, SDSS DR19 (APOGEE/BOSS visits and optical), LAMOST
+DR11, RAVE DR6, Gaia-ESO DR5.1, ESO archive, MAST, Keck KOA. Gemini was unreachable for all ten.
+
+| Tier | source_id | ground spectra / RVs | X-ray | radio (covered, none detected) | nearest 4FGL / pulsar (deg) | SIMBAD |
+|---|---|---|---|---|---|---|
+| A | 6687541573416724608 | none; LAMOST nf | 2RXS –; eRASS1 nf (l 0.84°); no Swift/XMM/Chandra pointing | NVSS SUMSS VLASS RACS-low/mid/high | 1.68 / 4.59 | SB*, 1 ref |
+| A | 3723361785181985280 | none; RAVE nf | eRASS1 –; 2RXS –; no pointings | NVSS FIRST VLASS RACS ×3 | >2 / 3.64 | – |
+| A | 5256040690352632064 | none; LAMOST nf; Keck nc (Dec −62) | eRASS1 –; 2RXS –; no pointings | RACS ×3 | 0.35 / 0.35 (same MSP, see below) | – |
+| B | 4483329000943305344 | none; GALAH, RAVE nf | 2RXS –; eRASS1 nf; no pointings | NVSS VLASS RACS ×3 | 1.64 / 0.88 | – |
+| B | 1826472402163269120 | none; GALAH, RAVE nf | 2RXS –; eRASS1 nf; no pointings | NVSS VLASS RACS ×3 | 0.88 / 0.88 (PSR B1957+20) | – |
+| B | 5805568321200905728 | none; LAMOST nf; Keck nc (Dec −74) | eRASS1 –; 2RXS –; no pointings | SUMSS RACS ×3 | 1.15 / 2.82 | – |
+| B | 1339962382546739072 | none; GALAH, RAVE nf | 2RXS –; eRASS1 nf; one ROSAT PSPC field, 40′ off-axis, 9 ks | NVSS FIRST LoTSS VLASS RACS-mid/high | 1.26 / 1.46 | – |
+| C | 1850894135919411840 | **LAMOST LRS, 2022-10-23**; GALAH, RAVE nf | 2RXS –; eRASS1 nf; no pointings | NVSS VLASS RACS-mid/high | 1.98 / 3.28 | BDS 11066 Q, 0 refs |
+| C | 1319279645410447744 | none; GALAH, RAVE nf | 2RXS –; eRASS1 nf; two Chandra ACIS-S fields 4.2′ and 5.4′ off-axis, 45 ks, no CSC source | NVSS FIRST LoTSS VLASS RACS-mid/high | >2 / 2.88 | – |
+| C | 2820326936759269760 | none; GALAH, RAVE nf | 2RXS –; eRASS1 nf; no pointings | NVSS LoTSS VLASS RACS ×3 | 1.95 / 2.73 | – |
+
+Footprints:
+- eRASS1 public data cover only the eROSITA-DE half of the sky (179.94° < l < 359.94°), so 7 of the
+  10 are outside it.
+- RACS-low has separate tables for |b| > 5° and |b| < 5°. Neither covers 1850…, 1339… or 1319….
+- No target lies inside any 4FGL 95% error ellipse.
+- XMM slew: nothing within 30″ of any target. Slew exposure at each position was not checked.
+
+### Findings
+
+**6687541573416724608 (tier A, the standout).**
+- No ground-based spectrum exists in any archive searched:
+  - spectroscopic surveys: GALAH DR4, APOGEE DR17, SDSS-V DR19, RAVE DR6 and Gaia-ESO; LAMOST
+    does not reach Dec −40;
+  - observatory archives: ESO raw and Phase 3, MAST and Keck. Gemini could not be checked.
+- Every RV in VizieR for it is a Gaia DR2 or DR3 mean velocity: −0.2 to +6.0 km/s (errors
+  2.6–3.8) in four compilations, each marked as Gaia or carrying Gaia's error, plus a
+  velocity from Gaia's low-resolution XP spectra (Verberne et al. 2024). A mean over a 21-km/s
+  orbit says nothing about the orbit, and none of these is an independent epoch. The only
+  other catalogue of note is Mueller-Horn et al. 2026 (J/A+A/709/A62), already covered in
+  Verification, check 3. So the RV test in Verification, check 4 is still the only one, and it
+  uses Gaia data alone.
+- No measured abundances. No [Fe/H], Ba, Y, La, Ce or Li from any spectrum.
+  - Catalogue metallicities from Gaia XP spectra and from photometric and NUV calibrations range
+    from −0.5 to −1.1. For comparison, GSP-Spec gives −0.45 and GSP-Phot −0.69.
+  - The star is mildly metal-poor, so its own mass (m1) may be off, as noted in check 4.
+  - Nobody has measured the s-process elements (Ba, Y, La, Ce). An overabundance of them would
+    point to a white dwarf: a white dwarf's progenitor dumps s-process material on its companion
+    during the AGB phase, and a neutron star's progenitor does not.
+- X-ray:
+  - Covered by the ROSAT all-sky survey; no source.
+  - Just outside the public eRASS1 half (l = 0.84°).
+  - Never in a Swift, XMM or Chandra field.
+- Radio: covered by NVSS, SUMSS, VLASS and all three RACS bands; nothing within the match radius.
+- Gamma rays and pulsars:
+  - Nearest 4FGL source is 1.7° away.
+  - Nearest known pulsar is 4.6° away.
+- SIMBAD lists it as UCAC4 251-188563, a spectroscopic binary (SB*). Its one reference is the
+  Gaia DR3 multiplicity paper (2023A&A...674A..34G).
+- **Timing matters.** Gaia's orbit puts the next periastron in mid-January 2027, during the
+  star's solar conjunction:
+  - Predicted RV, on Gaia's velocity scale (16–84% from a Monte Carlo over the orbit, refitted
+    to Gaia's epochs):
+    - −21 km/s on 1 Dec 2026;
+    - about −24 in late December;
+    - through periastron in January;
+    - +17.3 ± 0.3 by mid-March 2027;
+    - then a slow decline of 0.4–0.8 km/s a month (+14.4 in mid-July, +11 by December 2027).
+  - Dark hours with the star above 30° altitude at La Silla:
+    - early November: 2.7 h;
+    - December to early March: none;
+    - 16 March: 1.2 h;
+    - 15 April: 3.3 h;
+    - July: 9–10 h.
+  - The fast part of the curve cannot be observed from the ground this cycle. The next
+    periastron after that is in mid-2030.
+  - What can be done: one epoch from mid-March 2027 tests the prediction. The predicted value
+    is +17 km/s, 14 km/s above the fitted systemic velocity (+3.6), and is good to ~0.3 km/s plus
+    the Gaia–ground zero-point. A star with no companion would stay near +3.6.
+
+**1850894135919411840 (tier C)** has the only independent RV of the ten:
+- What it is: LAMOST DR11 low-resolution, 2022-10-23, −12.6 ± 2.7 km/s, [Fe/H] −0.15.
+- What the orbit predicts for that date: −2.5 km/s. This comes from Gaia's epoch RVs fitted with
+  the orbit's shape fixed (γ −12.2, amplitude 14.6).
+- The difference is −10.1 km/s. That is 1.7σ once a 5 km/s allowance is added for the LAMOST
+  low-resolution zero-point and its velocity scatter.
+- One low-resolution epoch, consistent at 1.7σ: it neither supports nor undermines the orbit, and
+  the tier stays C.
+- SIMBAD lists it only as a component of a Burnham double-star entry (BDS 11066 Q), with no
+  papers. The other component of that entry was not looked up.
+
+**The other eight:** no spectrum in any archive searched, no SIMBAD entry, and no X-ray, radio or
+gamma-ray source.
+- 1319279645410447744 lies 4–5′ off-axis in two Chandra ACIS-S observations (obsids 10482 and
+  29935, 45 ks together), with no CSC source.
+  - The observations were pointed at a galaxy cluster (ClG 1613.8+3105) and an SDSS source.
+  - Whether the star landed on an active chip was not checked.
+  - It is the only target with a deep pointed X-ray observation; the X-ray flux limit there was
+    not computed.
+- 1339962382546739072 was 40′ off-axis in one 9 ks ROSAT PSPC pointing, too far out to add much.
+- Two nearby gamma-ray sources are known millisecond pulsars (4FGL association probability 1.0)
+  that are unrelated to the stars:
+  - 5256040690352632064: 4FGL J0955.4−6151 is PSR J0955−6150, 0.35° away. Its 95% ellipse is
+    0.045°.
+  - 1826472402163269120: 4FGL J1959.5+2048 is PSR J1959+2048 (B1957+20), 0.88° away; ellipse
+    0.037°.
+
+**All-VizieR cones (3″)**, every catalogue on the mirrors:
+- Complete for all ten.
+- Four answers were cut off by both mirrors partway through the B/ section, as in the
+  verification pass: 3723…, 1339…, 1319… and 2820….
+  - For these, the journal catalogues were queried one journal at a time (18 journals), and 12
+    B/ catalogues by name: SB9, PASTEL, VSX, GCVS, WDS, MK types, CVs, and the ESO, HST, Chandra,
+    XMM and Swift logs.
+  - Other B/ catalogues beyond the cut were not searched for these four.
+- Controls:
+  - every cone returned the star's own Gaia DR3 row;
+  - the journal-by-journal path finds Mueller-Horn et al. 2026 at 6687….
+- None of the ten is in SB9, PASTEL, VSX, GCVS, WDS or the MK catalogue.
+- Apart from all-sky photometric, astrometric, TESS/PLATO input and Gaia-derived parameter
+  catalogues, the only entries are:
+  - 6687…: as above.
+  - 1850…: LAMOST, as above, plus a Baltic Astronomy identification list.
+  - 3723…: a ZTF light-curve classifier (J/A+A/705/A247) calls it a non-variable star
+    (probability 1.0, 182 epochs over 1,563 d, scatter 0.01 mag). This agrees with the ~2–3 mmag
+    Gaia variability noted above.
+  - 1319…: Survey of Surveys DR2 (J/A+A/700/A195) lists only parameters inferred by machine
+    learning from SDSS photometry: no spectrum and no RV.
+
+### What the non-detections mean
+
+None of them argues against a neutron star:
+- **Expected quiet.** A neutron star 1–3 AU from a G, K or M dwarf, on a 2–5-year orbit, accretes
+  almost nothing from the star's wind. The expected X-ray luminosity is far below what ROSAT
+  or eRASS1 reach at 350–2,300 pc.
+- **Pulsars missed.** A pulsar beam can miss us, and an old neutron star may no longer be a radio
+  pulsar.
+- **Same for a white dwarf.** None of this tells a white dwarf from a neutron star either: a cool
+  white dwarf is just as quiet.
+- **What would have mattered.** The useful outcome would have been a detection, such as a hard
+  X-ray source, a pulsar, or a 4FGL source with the star in its ellipse. There is none.
+
+### The most useful new observation for each target
+
+None of these exists yet:
+
+| Tier | source_id | most useful new observation |
+|---|---|---|
+| A | 6687541573416724608 | High-resolution échelle spectra from the southern hemisphere at Dec −40, e.g. FEROS, HARPS, CHIRON or UVES, from mid-March 2027. One epoch tests the predicted +17 km/s. A few epochs through 2027 give a ground-based K, and so a mass that does not depend on the parallax. The same spectra give a search for a second set of lines (a hidden inner pair), Li, and s-process elements (a white dwarf's past mass transfer). |
+| A | 3723361785181985280 | First RV epochs (G 15.4, Dec +9). The orbit predicts a 650-d swing with nothing from Gaia's RVs to compare. A medium-resolution spectrum also gives the abundances. |
+| A | 5256040690352632064 | First RV epochs (G 15.7, Dec −62, southern only). At 1.7 kpc the mass rests on a 0.52 mas parallax, so an RV amplitude is the independent check. |
+| B | 4483329000943305344 | First RV epochs (G 16.2). Its mass is ±20%, and only a spectroscopic K can tighten it. |
+| B | 1826472402163269120 | First RV epochs (G 16.1), with the G 20.0 neighbour 1.46″ away kept out of the slit or fibre. An RV for the neighbour would tell whether it is a wide companion. |
+| B | 5805568321200905728 | First RV epochs (G 14.7, Dec −74). Bright enough for 2–4-m class spectrographs. |
+| B | 1339962382546739072 | First RV epochs (G 17.3); needs a 4–8-m telescope. |
+| C | 1850894135919411840 | A second, higher-resolution RV. The single LAMOST epoch is 1.7σ off the prediction, and a few epochs would decide between DR4's own mass of 1.39 and the astrometric mass of 1.56. |
+| C | 1319279645410447744 | Check whether the star fell on an active ACIS chip in obsids 10482 and 29935. If it did, compute the X-ray upper limit, which needs no new observation. After that, first RV epochs (G 16.9) to pin the period. |
+| C | 2820326936759269760 | First RV epochs of the M dwarf (G 18.8): infrared or 8-m class. |
+
+### What failed or was not done
+
+- **Gemini archive**: HTTP 403, login required for anonymous queries. It was not checked for any
+  target, so treat it as unknown, not empty.
+- **ESO archive TAP**: ADQL `CONTAINS` on `dbo.raw` fails with HTTP 400, because some rows
+  carry declinations outside ±90°. Box queries plus exact separations were used instead; they
+  are slow, about 80 s per target, but complete.
+- **CDS Strasbourg** (SIMBAD and VizieR) was down. The SIMBAD mirror at Harvard and the VizieR
+  mirrors at IDIA and CfA were used, and may lag CDS.
+- **VizieR mirrors** cut off four all-catalogue answers with no error. They were completed as
+  described under Findings; B/ catalogues past the cut, other than the 12 named, were not searched
+  for those four.
+- **Not searched:**
+  - NOIRLab Astro Data Archive (CTIO and SOAR spectrographs, including CHIRON);
+  - AAT/2dF, SAAO, CFHT and Subaru;
+  - LAMOST medium-resolution survey time series beyond what V/162 lists;
+  - TESS, ZTF and ASAS-SN light curves.
+- **Coverage not checked:**
+  - whether the star fell on a chip in the Chandra fields for 1319… (above);
+  - XMM slew exposure at each position.
+  - Swift and XMM coverage is taken from the pointing tables within 12′ (XRT) and 15′ (XMM).
+- **Footprints:**
+  - For targeted surveys (LAMOST, RAVE, GALAH), "not in footprint" uses rough declination limits:
+    LAMOST Dec > −10°, RAVE Dec < +5°, GALAH Dec < +10°.
+  - For radio surveys it uses a source count within 20′ against the survey's mean density. A
+    survey hole smaller than that would be missed.
 
 ## Reproduce
 
@@ -858,6 +1092,7 @@ uv run python -I spikes/gaia_bh/ns_search/control.py            # control refits
 uv run python -I spikes/gaia_bh/ns_search/uv_check.py           # GALEX NUV vs El-Badry 2024 stars
 uv run python -I spikes/gaia_bh/ns_search/lit_muellerhorn.py    # Mueller-Horn 2026 cross-match
 uv run python -I spikes/gaia_bh/ns_search/make_candidates.py
+uv run python -I spikes/gaia_bh/ns_search/archive_sweep.py      # archive sweep (add --only <checks>)
 uv run python -I spikes/gaia_bh/ns_search/figures.py
 uv run pytest spikes/gaia_bh/ns_search
 ```
