@@ -95,9 +95,12 @@ the curve the orbit predicts, with nothing adjusted except the star's average sp
 
 What limits this:
 
-- **It is not unseen.** Gaia's previous release already had an orbit for this star, and a 2026 catalogue
-  of about 40,700 possible dark-companion hosts (Mueller-Horn et al.) includes it, with a weak, unflagged
-  entry. We found it in no list that singles it out as a neutron-star candidate.
+- **It is already a known candidate.** A 2026 paper by El-Badry and colleagues, following up candidates from
+  Gaia's previous release with ground-based telescopes, lists this star with the note "RV follow-up
+  incomplete", and three spectra of it from 2022-23 are in the European Southern Observatory archive. A 2026
+  catalogue of about 40,700 possible dark-companion hosts (Mueller-Horn et al.) also includes it. An earlier
+  version of this page said we had found it in no list that singles it out; that was wrong. What is added
+  here is the check of Gaia's newer orbit against Gaia's speed measurements.
 - **A white dwarf is not ruled out for any of the ten.** The masses sit just above the heaviest white
   dwarfs. Ultraviolet data show no excess, but that only excludes a hot white dwarf, and a heavy one cools
   quickly.

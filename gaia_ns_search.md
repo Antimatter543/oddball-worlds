@@ -1,5 +1,22 @@
 # Gaia DR4: dark 1.4–5 solar-mass companions to low-mass stars (a first-pass neutron-star search)
 
+> **Correction, 4 Dec 2026 (late).** Two statements made below are wrong for the strongest candidate,
+> Gaia DR4 6687541573416724608, and are corrected here.
+> - **It is a known candidate under spectroscopic follow-up.** El-Badry et al. 2026 ("Spectroscopic
+>   follow-up of compact object binary candidates from Gaia DR3", Open Journal of Astrophysics 9,
+>   arXiv:2608.06453) list it in their table of astrometrically selected candidates (DR3 orbit, P = 1125 d,
+>   e = 0.78) with spectroscopy "MagE, FEROS" and the note "RV follow-up incomplete". Checked against the
+>   paper's LaTeX source. The other nine IDs do not appear in that paper's tables.
+> - **Ground-based spectra do exist in a public archive.** The ESO raw archive holds three FEROS science
+>   exposures of it: 2022-08-24 and 2022-11-21 (programmes 0109.A-9001 and 0110.A-9014, 1200 s each) and
+>   2023-06-15 (0111.A-9003, 1800 s), with the Gaia source ID in the target name. The "Archive sweep"
+>   section below reported none; its ESO query missed them. A direct query of `dbo.raw` by position
+>   returns them. Every "no ground-based spectrum exists" statement below is wrong for this star, and the
+>   sweep's ESO result for the other nine is being re-checked.
+> - What this write-up adds for that star is therefore limited to: the DR4 orbit, the test against Gaia's
+>   epoch radial velocities, and the velocity forecast.
+
+
 Status: **first pass, one session, 2026-12-03.** A search of Gaia DR4's binary-star tables for
 normal low-mass stars that orbit something heavier than ~1.4 solar masses (Msun) that gives no
 light: a neutron star, or a "mass-gap" object up to ~5 Msun. The template is Gaia-BHOI-099
@@ -912,7 +929,7 @@ Footprints:
 ### Findings
 
 **6687541573416724608 (tier A, the standout).**
-- No ground-based spectrum exists in any archive searched:
+- **WRONG, see the correction at the top: three FEROS spectra are in the ESO archive.** As first written: no ground-based spectrum exists in any archive searched:
   - spectroscopic surveys: GALAH DR4, APOGEE DR17, SDSS-V DR19, RAVE DR6 and Gaia-ESO; LAMOST
     does not reach Dec −40;
   - observatory archives: ESO raw and Phase 3, MAST and Keck. Gemini could not be checked.
@@ -1069,7 +1086,7 @@ None of these exists yet:
 
 ## Gaia's own spectra of the standout, 4 Dec 2026
 
-The question: no ground-based spectrum of 6687541573416724608 exists (Archive sweep, above),
+The question (premise corrected at the top of this file: three FEROS spectra do exist in the ESO archive): as first written, no ground-based spectrum of 6687541573416724608 exists (Archive sweep, above),
 so the only spectra are Gaia's. Can they tell a neutron star from a massive white dwarf or a
 close pair of white dwarfs? Code: `rvs_spectrum.py` (stages `fetch`, `inventory`, `sprocess`,
 `epochs`, `ir`, `figure`), `rvs_fetch.py` (bucket row-group reader) and `rvs_lines.py` (pure
