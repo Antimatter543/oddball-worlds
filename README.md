@@ -157,8 +157,10 @@ each needs a spectrum from a ground-based telescope.
 
 - **Ten neutron-star candidates.** The strongest is Gaia DR4 6687541573416724608: a Sun-like star 354 pc away
   with an unseen companion of about 1.6 solar masses on a 3.5-year orbit. Gaia's own velocity measurements
-  follow the curve its position measurements predict (figure). A heavy white dwarf is not ruled out. No
-  ground-based spectrum of it exists; from mid-March 2027 one would test a predicted velocity of +17.3 km/s.
+  follow the curve its position measurements predict (figure). A heavy white dwarf is not ruled out. It is
+  already a known candidate: El-Badry et al. 2026 list it among their Gaia DR3 candidates under spectroscopic
+  follow-up, and three FEROS spectra from 2022-23 are in the ESO archive. What this adds is the DR4 orbit, the
+  velocity check, and a predicted velocity of +17.3 km/s for mid-March 2027.
   Write-up: [`docs/spikes/gaia_ns_search.md`](docs/spikes/gaia_ns_search.md).
 - **Gaia's black-hole table.** A first look at its 29 "uncertain" rows:
   [`docs/spikes/gaia_bh.md`](docs/spikes/gaia_bh.md).
