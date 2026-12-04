@@ -1067,6 +1067,224 @@ None of these exists yet:
   - For radio surveys it uses a source count within 20′ against the survey's mean density. A
     survey hole smaller than that would be missed.
 
+## Gaia's own spectra of the standout, 4 Dec 2026
+
+The question: no ground-based spectrum of 6687541573416724608 exists (Archive sweep, above),
+so the only spectra are Gaia's. Can they tell a neutron star from a massive white dwarf or a
+close pair of white dwarfs? Code: `rvs_spectrum.py` (stages `fetch`, `inventory`, `sprocess`,
+`epochs`, `ir`, `figure`), `rvs_fetch.py` (bucket row-group reader) and `rvs_lines.py` (pure
+helpers; tests in `test_rvs_lines.py`). Outputs: `outputs/gaia_bh/ns_search/rvs_*.json`
+(not committed). Downloads: about 1.0 GB from the DR4 bucket (seven mean-spectrum row groups,
+one epoch-spectrum row group, the GSP-Spec tables of seven regions), plus TAP and VizieR answers.
+
+**Short answer: no.** Gaia's spectra cannot tell which of the three it is.
+- The s-process test is insensitive. A star whose companion was once a giant would carry extra
+  cerium, but at this star's temperature and metallicity the Ce line is too weak to see. Six
+  known barium dwarfs, used as positive controls, do not come out enhanced either.
+- The epoch spectra show no second star, but they could only have seen one that gives about 15–25%
+  of the light. That is a K dwarf or brighter, which the orbit-size test (AMRF) already ruled out.
+- The infrared leaves room for an M dwarf of up to 0.52 Msun hidden in the system. So the "white
+  dwarf plus small red dwarf" inner pair from the section on white dwarfs above is still open.
+
+Nothing here changes the tier.
+
+### 1. What Gaia published for this star
+
+| release | product | exists? | detail |
+|---|---|---|---|
+| DR3 | RVS mean spectrum | **no** | `has_rvs` false; DataLink returns an empty package. DR3 published RVS spectra for only a subset of bright stars |
+| DR3 | XP (BP/RP) spectra | yes | continuous and sampled |
+| DR3 | GSP-Spec | parameters only | Teff 6408 K, log g 4.01, [M/H] −0.45, [α/Fe] +0.04. All 13 abundance columns except [α/Fe] are empty, and the flag chain is "9" from position 14 on, including the Zr, Ce and Nd flags (positions 34–39). The radial-velocity flags (1, 1, 2) say the parameters were affected by RV uncertainty, as expected for a star whose velocity swings by 40 km/s |
+| DR4 | RVS mean spectrum | **yes** | 39 transits (102 CCD spectra, 11 deblended); not contaminated, no spikes. S/N 42 per 0.025-nm pixel |
+| DR4 | RVS epoch spectra | **yes** | 39, in the golden sample (G_RVS < 14). S/N 2.5–8.5 per pixel (median 6) |
+| DR4 | double-lined epoch RVs | no | no rows in `RvsEpochParametersDouble` |
+| DR4 | GSP-Spec parameters | yes | calibrated Teff 6284 K, log g 4.52, [M/H] −0.54; neural-network ("ANN") version 6135 K, 4.17, −0.70 |
+| DR4 | GSP-Spec abundances | **no s-process** | only [Fe/M] +0.13, [Ca/Fe] −0.13 and [FeII/M] −0.09 (calibrated). [Ce/Fe], [Zr/Fe], [Nd/Fe] and their flags are empty, and the flag chain is "9" from position 17 on. No per-epoch GSP-Spec rows |
+| DR4 | XP spectra | yes | 61 BP and 63 RP transits. Not used: their resolution is far too low for single lines |
+
+The empty abundances are not a hint either way. Contursi et al. 2023 (Sect. 2.3) limit their
+GSP-Spec cerium sample to Teff ≤ 5400 K because the line becomes too weak to detect in hotter
+stars; most of their sample is giants.
+
+### 2. s-process lines: a differential test, with controls
+
+**Method.**
+- **Lines.** The Ce II triplet at 851.368, 851.381 and 851.386 nm (vacuum; log gf −2.53, −2.12,
+  −2.84; Contursi et al. 2023, Table 1). Also Zr II 852.748 nm and Nd II 859.389 nm
+  (Recio-Blanco et al. 2023, Table 7).
+- **Line strength.** Measured as an equivalent width (EW) by a matched filter. The filter has the
+  line's shape at the RVS resolution (R ≈ 11,500), plus a free local continuum level.
+- **Expected spectrum.** Built from other stars: a quadratic model of flux in (Teff, log g, [M/H])
+  at each pixel. It is trained on 4,374 stars from the same seven DR4 row groups, using DR4's
+  ANN labels. Training stars are predicted out-of-sample (5-fold), and GALAH s-process-rich
+  stars are left out of training.
+- **Twins.** The 30 training stars within 150 K, 0.25 dex in log g and 0.15 dex in [M/H] of the
+  star, at 0.6–1.6× its S/N.
+- **Positive controls.** GALAH DR4 barium dwarfs: Teff 5700–6800 K, log g 3.6–4.7, [Fe/H] −1.2
+  to 0, with [Ba/Fe] > 0.8 and [Y/Fe] > 0.4, plus [Ce/Fe] or [La/Fe] > 0.4 (all flags 0). Six of
+  them fall in the fetched row groups and pass the same label cuts. Each was tested against its
+  own twins.
+- **Calibration.** The 72 GALAH stars in the same row groups with a good [Ce/Fe].
+
+**The star** (figure [`gaia_ns_rvs_ce_6687541573416724608.png`](../img/gaia_ns_rvs_ce_6687541573416724608.png)).
+Extra EW over the twins, with the twins' spread:
+
+| line | star minus twins (mA) | twins' spread (mA) | z | twins' noise (mA) |
+|---|---:|---:|---:|---:|
+| Ce II 851.4 | −2 | 19 | −0.10 | 22 |
+| Zr II 852.7 | +21 | 18 | +1.16 | 20 |
+| Nd II 859.4 | +18 | 19 | +0.98 | 20 |
+
+- The twins' spread equals their photon noise: the test is limited by S/N, not by the model.
+- The raw line strength, with no model, gives the same z: −0.12, +1.16 and +0.92.
+- So does a filter without the continuum term: +0.21, +0.31 and +0.72.
+- The width of the star's cross-correlation peak against the twins' median spectrum is
+  28.6 km/s. The twins give 28.7 ± 2.1 (z −0.07), so the lines are not broadened.
+
+**Positive controls: the test fails them.**
+
+| control (GALAH DR4) | S/N | [Ba/Fe] | [Ce/Fe] | Ce excess (mA) | z vs own twins |
+|---|---:|---:|---:|---:|---:|
+| 5707071630039205248 | 194 | +1.37 | +0.85 | +4.8 ± 3.4 | +0.93 |
+| 4668774826805442688 | 77 | +1.31 | +0.79 | +4.9 ± 8.2 | +0.46 |
+| 3595794212745874304 | 61 | +0.82 | +0.63 | −11.3 ± 10.2 | −0.98 |
+| 4668898762381795328 | 35 | +1.29 | +0.91 | +30.1 ± 18.4 | +1.42 |
+| 6672931430407877632 | 24 | +1.23 | +0.78 | +25.4 ± 24.8 | +1.10 |
+| 3595713810958235904 | 22 | +1.20 | – | −45.8 ± 27.5 | −1.67 |
+
+- Stacked over all six: z = +0.52 for Ce, +0.69 for Zr and +0.79 for Nd. The weighted mean Ce
+  excess is +3.3 ± 4.1 mA.
+- Even the S/N-194 control, a barium dwarf with [Ce/Fe] +0.85, shows only +4.8 ± 3.4 mA.
+- By the rule set in advance, the test is **declared insensitive**.
+
+**How weak the line is.**
+- Across the 72 GALAH stars (median 5780 K, [Fe/H] +0.03), the extra Ce EW rises by only
+  1.2 ± 0.7 mA per unit of (10^[Ce/Fe] − 1).
+- A barium dwarf with [Ce/Fe] = +1 would therefore add about 11 mA. That is less than the star's
+  own noise of 16 mA.
+
+**Detection limit.**
+- **Injection.** An extra Ce line was added to each of the 30 twins. It reaches the twins'
+  median + 3σ (57 mA) in 13% of them at 40 mA, 53% at 60 mA and 87% at 80 mA.
+- **In abundance.** With the calibration above, 57 mA means [Ce/Fe] ≈ +1.7 (+1.5 to +2.0 for
+  the ±1σ slope) at the calibration stars' parameters.
+- **For this star.** It has 0.19× as many Ce atoms at the same [Ce/Fe], and it is hotter, which
+  is not modelled. So its limit is at least +2.4 (+2.2 to +2.7).
+- Known barium dwarfs sit at about +0.3 to +1.5. Even a strong barium star would not show.
+
+**What this rules out:** nothing. A white dwarf's past mass transfer is neither seen nor
+excluded.
+
+### 3. A second set of lines in the 39 epoch spectra
+
+**Velocities.**
+- Each epoch was cross-correlated against Gaia's mean spectrum.
+- The peaks follow the orbit: median offset from Gaia's epoch RVs +0.2 km/s, rms 2.6 km/s.
+- The epoch spectra are in the barycentric frame.
+
+**Line width against orbital phase.**
+- The star's peak width (Gaussian σ) has a median of 20.2 km/s, with scatter 7.0.
+- 124 epochs of 29 similar stars at matched S/N give 19.1, with scatter 4.2.
+- A blended second star would widen the peak when the two are far apart in velocity. The width
+  does not grow with the predicted primary–companion separation: slope +0.27 ± 0.48 km/s per
+  km/s, Spearman +0.09.
+
+**A companion on the outer orbit** (it moves opposite the star, at
+v₂ = γ − (m1/m2)(v₁ − γ), with m1/m2 = 0.95/1.58).
+- **Fit.** The share of the light from a second spectrum, α, is fitted across all 39 epochs. The
+  primary is modelled by the mean of the epochs shifted to its rest frame.
+- **Measured α:**
+  - −0.037 ± 0.027 for a twin-like G companion;
+  - −0.022 ± 0.017 for a K-dwarf template (median of 9 stars);
+  - −0.037 ± 0.018 for an early-M template (median of 8).
+- **Injection-recovery.** A companion injected into the epochs reaches 3σ at α ≈ 0.15 (G),
+  0.24 (K) or 0.26 (M). About half of a K or M companion's signal is absorbed by the self-built
+  primary template, because the two stars' velocities never differ by more than about 35 km/s.
+- **Alternative primary model.** Using the label model from section 2 as the primary instead
+  gives biased answers with nothing injected: α = +0.26 for the G template and −0.07 for the K
+  template. That is model mismatch, so this version is not used.
+
+**A second star at any velocity in a single epoch.**
+- The largest |α/σ| over trial velocities is 4.19 in the star's worst epoch.
+- 1,140 epochs of the comparison stars reach 5.79 at their 99th percentile, so no epoch of the
+  star stands out.
+- With a per-epoch σ(α) ≈ 0.075, a single-epoch second star would need about 40% of the light
+  to be seen.
+
+**What the limits mean.**
+- In the 1° field, dwarfs with Gaia G_RVS and 2MASS Ks map an RVS flux ratio of 0.15 to a
+  companion with M_Ks ≈ 4.3, about 0.70 Msun (Mann et al. 2019).
+- A ratio of 0.25 is brighter still: a K dwarf of about 0.75 Msun or more.
+- So the epoch spectra exclude only a luminous K-type or brighter companion. The AMRF step had
+  already excluded that.
+- They say nothing about a neutron star, a white dwarf or a white-dwarf pair, all of which are
+  dark in the RVS band.
+
+### 4. Infrared excess
+
+**Method.**
+- **Twins.** 67 stars within 1° that have nearly the same Gaia colour and luminosity
+  (|ΔBP−RP| < 0.04, |ΔM_G| < 0.6), a parallax over error > 10, RUWE < 1.4 and clean AllWISE
+  flags.
+- **Photometry.** Gaia DR3 from VizieR I/355; 2MASS J, H, Ks and WISE W1–W3 from AllWISE.
+- **Fit.** G minus each band, fitted against BP−RP among the twins.
+- The star's DR3 parallax is pulled by the orbit (RUWE 13), so its M_G uses the DR4 distance of
+  354 pc.
+
+**Excess over the twins** (mag; positive = redder than the twins):
+
+| | G−J | G−H | G−Ks | G−W1 | G−W2 | G−W3 |
+|---|---:|---:|---:|---:|---:|---:|
+| excess | −0.015 | +0.031 | +0.032 | +0.041 | +0.038 | −0.16 |
+| twins' spread | 0.022 | 0.039 | 0.029 | 0.023 | 0.035 | 0.52 |
+| z | −0.7 | +0.8 | +1.1 | +1.8 | +1.1 | −0.3 |
+
+**Limit.**
+- The 3σ room in Ks is 10.4% extra light.
+- That allows one M dwarf with M_Ks ≥ 5.5 (≤ 0.52 Msun, Mann et al. 2019), or two equal ones of
+  ≤ 0.40 Msun each.
+- The central Ks value, 2.9% extra light, is about what a 0.3 Msun M dwarf would add. It is only
+  1.1σ, though, and J goes the other way: a cool companion would make the star redder in G−J too.
+  This is not evidence for one.
+
+**What this rules out:** an inner pair containing an M dwarf heavier than about 0.5 Msun. It
+does not rule out a 1.2–1.3 Msun white dwarf with a ≤ 0.3 Msun red dwarf, which would add about
+3% in Ks. A neutron star or white dwarfs add nothing in the infrared.
+
+### What is unverified
+
+- **Line data.**
+  - The Ce wavelengths and log gf come from Contursi et al. 2023, Table 1.
+  - The Zr II and Nd II wavelengths come from a summary of Recio-Blanco et al. 2023, Table 7, and
+    were not checked against the table itself.
+  - R = 11,500 is assumed for the line shape.
+- **Controls and calibration.**
+  - GALAH's abundances are taken at face value. Warm-dwarf Ba can be affected by departures from
+    LTE (local thermodynamic equilibrium), which is why Y and Ce or La were required as well.
+  - The calibration slope is only 1.8σ from zero.
+- **The conversion to dex.** It assumes the Ce line is weak, so its strength scales with abundance,
+  and ignores the star's higher Teff. That makes the star's limit a lower bound.
+- **ANN flags.** The meaning of the DR4 ANN flag positions was inferred, not read from the
+  documentation. Only "2" in the first three positions, taken to mean strong line broadening,
+  was excluded.
+- **Companion templates.** The K and M templates are medians of 9 and 8 stars with uncertain
+  cool-dwarf ANN labels. They stand in for a type, not a specific companion.
+- **Mann et al. 2019 coefficients.** Their 5th-order M_Ks–mass polynomial (no [Fe/H] term) was
+  entered from memory of the paper, not copied from it. It was checked only for sense: 0.23 Msun
+  at M_Ks 7.5, about 0.6 at 5, and lower masses for fainter stars.
+- **Resampling.** Linear interpolation in the epoch shifts smooths the lines slightly. The
+  injection tests include this.
+- **Services.**
+  - The AIP TAP anonymous queue was blocked for part of the session by jobs stuck since 2 Dec.
+    The DR3 cone for the infrared test used the VizieR mirror instead.
+  - The DR4 DataLink RVS retrieval returned HTTP 500 or no answer for every retrieval-type name
+    and data structure tried, so all DR4 spectra come from the open bucket.
+- **Not tried.**
+  - Synthetic spectra; no spectrum-synthesis code was available.
+  - The XP spectra.
+  - A two-dimensional cross-correlation (TODCOR).
+
+
 ## Reproduce
 
 ```
@@ -1094,5 +1312,11 @@ uv run python -I spikes/gaia_bh/ns_search/lit_muellerhorn.py    # Mueller-Horn 2
 uv run python -I spikes/gaia_bh/ns_search/make_candidates.py
 uv run python -I spikes/gaia_bh/ns_search/archive_sweep.py      # archive sweep (add --only <checks>)
 uv run python -I spikes/gaia_bh/ns_search/figures.py
+uv run python -I spikes/gaia_bh/ns_search/rvs_spectrum.py fetch       # RVS row groups (~1 GB)
+uv run python -I spikes/gaia_bh/ns_search/rvs_spectrum.py inventory   # what Gaia published
+uv run python -I spikes/gaia_bh/ns_search/rvs_spectrum.py sprocess    # Ce/Zr/Nd vs twins + controls
+uv run python -I spikes/gaia_bh/ns_search/rvs_spectrum.py epochs      # epoch spectra, companion limits
+uv run python -I spikes/gaia_bh/ns_search/rvs_spectrum.py ir          # infrared excess vs twins
+uv run python -I spikes/gaia_bh/ns_search/rvs_spectrum.py figure
 uv run pytest spikes/gaia_bh/ns_search
 ```
