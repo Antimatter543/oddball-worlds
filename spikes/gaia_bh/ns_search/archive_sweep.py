@@ -9,7 +9,8 @@ Archives (one row per target x archive in ``results/gaia_bh/gaia_ns_archives.csv
 - spectroscopic surveys: GALAH DR4 (Data Central TAP), APOGEE DR17 (SkyServer DR17), SDSS-V
   DR19 APOGEE/BOSS visits and SDSS optical spectra (SkyServer DR19), LAMOST DR11 (VizieR V/162),
   RAVE DR6 (III/283), Gaia-ESO DR5.1 (J/A+A/676/A129), and an all-VizieR 3" cone;
-- spectrum archives: ESO (TAP: Phase 3 ObsCore and raw frames), MAST (CAOM TAP), Keck KOA (TAP),
+- spectrum archives: ESO (TAP: Phase 3 ObsCore and raw frames, 3' cone plus Gaia id in the object
+  name; see ``ESO_R_WIDE``), MAST (CAOM TAP), Keck KOA (TAP),
   Gemini (tested; refuses anonymous access);
 - X-ray (HEASARC TAP): eRASS1 main, Swift 2SXPS + LSXPS + Swift pointings (XRT and UVOT),
   5XMM-DR15 + XMM pointings + XMM slew, Chandra CSC 2.2 + Chandra pointings, ROSAT 2RXS + ROSAT
@@ -22,7 +23,8 @@ Archives (one row per target x archive in ``results/gaia_bh/gaia_ns_archives.csv
 Every archive has a control so that "nothing found" means something: a row read from the same
 table must come back from a cone at its own position (catches wrong column names and broken
 services), plus a named object where one exists (PSR J0437-4715 for the pulsar and Fermi
-catalogues, HD 10180 for ESO/HARPS, HD 209458 for MAST and KOA, 1850894135919411840's known
+catalogues, HD 10180 for ESO/HARPS plus 6687541573416724608 and three El-Badry FEROS
+targets for ESO's offset FEROS coordinates, HD 209458 for MAST and KOA, 1850894135919411840's known
 LAMOST spectrum). A failed query is reported as unreachable, never as "no data". For surveys
 with a sky footprint the count of catalogue sources within 20' says whether the position is
 covered at all.
@@ -445,12 +447,26 @@ def gaia_epoch_fit(t) -> dict | None:
             "t_range": [float(ep.obs_time_rv.min()), float(ep.obs_time_rv.max())]}  # fmt: skip
 
 
-def rv_forecast(t, mjds, n_draw: int = 400, seed: int = 20261204) -> pd.DataFrame:
+def rv_forecast(
+    t,
+    mjds,
+    n_draw: int = 400,
+    seed: int = 20261204,
+    return_draws: bool = False,
+    fit_noise: bool = True,
+):
     """Predicted RV (Gaia's scale) at future dates for a star with Gaia epoch RVs.
 
     Monte Carlo over the orbit's P, T_peri, e and omega (DR4 errors, independent: the
     covariance is ignored) with gamma and the amplitude refitted to Gaia's epochs for each draw,
-    so the spread includes how well Gaia's own RVs pin the curve. Median and 16-84% range."""
+    so the spread includes how well Gaia's own RVs pin the curve. Median and 16-84% range.
+    With ``fit_noise`` (default since 2026-12-04) each draw also samples gamma and the amplitude
+    from their least-squares covariance (inflated by sqrt(chi2/dof) when above 1); before, the
+    band held only the orbital-element spread and was several times too narrow far from the
+    epochs Gaia sampled (the amplitude alone is uncertain by ~7% for 6687541573416724608).
+    ``t`` needs source_id, period, t_peri_gaia, eccentricity, arg_periastron and their
+    ``*_error`` (``t_periastron_error`` for T_peri). With ``return_draws`` also returns the
+    (n_draw, len(mjds)) array of curves (row 0 is the nominal orbit)."""
     ep = pd.read_parquet(SUB / "RvsEpochParametersSingle__ns_rv.parquet")
     ep = ep[(ep.source_id == t.source_id) & ep.rv_validity_flag.fillna(False).astype(bool)
             & ep.radial_velocity.notna()]  # fmt: skip
@@ -465,14 +481,21 @@ def rv_forecast(t, mjds, n_draw: int = 400, seed: int = 20261204) -> pd.DataFram
         e = float(np.clip(t.eccentricity + z[2] * t.eccentricity_error, 0, 0.98))
         w = t.arg_periastron + z[3] * t.arg_periastron_error
         f = fit_amplitude(ep.obs_time_rv, ep.radial_velocity, s, p, tp, e, w)
-        draws.append(f["gamma"] + f["A"] * rv_shape(tg, p, tp, e, w))
+        g, a = f["gamma"], f["A"]
+        if fit_noise and k:
+            x = np.column_stack([np.ones(len(ep)), rv_shape(ep.obs_time_rv, p, tp, e, w)])
+            cov = np.linalg.pinv(x.T @ (x / s.to_numpy()[:, None] ** 2))
+            cov *= max(1.0, f["chi2_orbit"] / max(len(ep) - 2, 1))
+            g, a = rng.multivariate_normal([g, a], cov)
+        draws.append(g + a * rv_shape(tg, p, tp, e, w))
     d = np.array(draws)
     lo, med, hi = np.percentile(d, [16, 50, 84], axis=0)
-    return pd.DataFrame({"source_id": t.source_id, "mjd": mjds,
+    out = pd.DataFrame({"source_id": t.source_id, "mjd": mjds,
                          "date": [(pd.Timestamp("1858-11-17") + pd.Timedelta(days=float(m))).date()
                                   for m in mjds],
                          "phase": orbital_phase(tg, t.period, t.t_peri_gaia),
                          "rv_nominal": d[0], "rv_p16": lo, "rv_p50": med, "rv_p84": hi})  # fmt: skip
+    return (out, d) if return_draws else out
 
 
 LA_SILLA = (-70.7346, -29.2584, 2400.0)  # lon, lat (deg), height (m)
@@ -879,37 +902,147 @@ def check_vizier_all(targets):
 
 
 # --------------------------------------------------------------------------- spectrum archives
-def _eso(ra, dec):
-    """ESO raw science frames within 15" and Phase 3 products centred within 5". A box query,
-    then exact separations: ADQL CONTAINS fails on this service because some raw rows carry
+# ESO header coordinates are the telescope's, not the target's. For FEROS (MPG/ESO 2.2 m) they
+# sit typically about a minute of arc from the star (6687541573416724608: 70-95"; median and 99th
+# percentile over 2022-23 FEROS products in eso_pointing.py), so the first sweep's 15" (raw) and
+# 5" (Phase 3) radii missed every FEROS frame of the standout while the HARPS control passed.
+# The search radius is now 3', and a second query matches the Gaia id in the object name
+# (programmes such as El-Badry et al.'s name targets DR3_TARG<id> / ORBIT_TARG<id>).
+ESO_R_EXACT = 15.0  # arcsec: a frame centred this close is taken to be the star
+ESO_R_WIDE = 180.0  # arcsec: frames this close with another name are listed as "possible"
+ESO_SPEC_RAW = "SPECTRUM|ECHELLE|IFU"
+ESO_SPEC_P3 = "spectrum|cube"
+
+
+def eso_name_like(ids, col: str) -> str:
+    """ADQL clause matching any Gaia id inside a free-text name column."""
+    return "(" + " OR ".join(f"{col} LIKE '%{int(i)}%'" for i in ids) + ")"
+
+
+def eso_classify(df: pd.DataFrame, ra: float, dec: float, sid: int, *, ra_col="ra",
+                 dec_col="dec", name_col="object", r_exact=ESO_R_EXACT,
+                 r_wide=ESO_R_WIDE) -> pd.DataFrame:  # fmt: skip
+    """Label archive rows for one target: ``name`` (the Gaia id is in the object name, at any
+    separation), ``position`` (within ``r_exact``) or ``nearby`` (within ``r_wide``, other
+    name). Rows that are none of these are dropped. Adds ``sep_arcsec`` and ``match``."""
+    if df is None or len(df) == 0:
+        return pd.DataFrame(columns=[*(df.columns if df is not None else []), "sep_arcsec",
+                                     "match"])  # fmt: skip
+    d = df.copy()
+    d["sep_arcsec"] = sep_arcsec(ra, dec, pd.to_numeric(d[ra_col], errors="coerce"),
+                                 pd.to_numeric(d[dec_col], errors="coerce"))  # fmt: skip
+    named = d[name_col].fillna("").astype(str).str.contains(str(int(sid)), regex=False)
+    d["match"] = np.where(named, "name", np.where(d.sep_arcsec <= r_exact, "position",
+                                                  np.where(d.sep_arcsec <= r_wide, "nearby", "")))  # fmt: skip
+    d = d[d.match != ""]
+    return d.drop_duplicates().sort_values("sep_arcsec")
+
+
+def eso_status(spec: pd.DataFrame) -> str:
+    """found if any spectrum is named for the star or centred within ``ESO_R_EXACT``;
+    possible if spectra lie only within ``ESO_R_WIDE`` under other names; else not found."""
+    if len(spec) and spec.match.isin(["name", "position"]).any():
+        return "found"
+    return "possible (nearby, other name)" if len(spec) else "not found"
+
+
+RAW_COLS = (
+    "dp_id, instrument, dp_cat, dp_tech, date_obs, mjd_obs, exposure, prog_id, object, ra, dec"
+)
+P3_COLS = ("dp_id, obs_collection, instrument_name, dataproduct_type, t_min, t_exptime, "
+           "proposal_id, target_name, s_ra, s_dec, snr, em_res_power")  # fmt: skip
+
+
+def _eso(ra, dec, r_arcsec=ESO_R_WIDE):
+    """ESO raw science frames and Phase 3 products within ``r_arcsec`` (box query, then exact
+    separations in ``eso_classify``): ADQL CONTAINS fails on ``dbo.raw`` because some rows carry
     invalid declinations (SQL Server geography error)."""
-    lo, hi, dlo, dhi = box(ra, dec, 15)
-    raw = tap("eso", "SELECT instrument, dp_cat, dp_tech, date_obs, mjd_obs, exposure, prog_id, "
-                     f"object, ra, dec FROM dbo.raw WHERE dp_cat = 'SCIENCE' AND ra BETWEEN {lo} "
-                     f"AND {hi} AND dec BETWEEN {dlo} AND {dhi}")  # fmt: skip
-    p3 = tap("eso", "SELECT obs_collection, instrument_name, dataproduct_type, t_min, t_exptime, "
-                    f"proposal_id, target_name, s_ra, s_dec FROM ivoa.ObsCore WHERE s_ra BETWEEN "
-                    f"{lo} AND {hi} AND s_dec BETWEEN {dlo} AND {dhi}")  # fmt: skip
-    return within(raw, ra, dec, 15), within(p3, ra, dec, 5, "s_ra", "s_dec")
+    lo, hi, dlo, dhi = box(ra, dec, r_arcsec)
+    raw = tap("eso", f"SELECT {RAW_COLS} FROM dbo.raw WHERE dp_cat = 'SCIENCE' AND ra BETWEEN "
+                     f"{lo} AND {hi} AND dec BETWEEN {dlo} AND {dhi}", timeout=300)  # fmt: skip
+    p3 = tap("eso", f"SELECT {P3_COLS} FROM ivoa.ObsCore WHERE s_ra BETWEEN {lo} AND {hi} AND "
+                    f"s_dec BETWEEN {dlo} AND {dhi}", timeout=300)  # fmt: skip
+    return raw, p3
+
+
+def _eso_by_name(ids):
+    """Raw science frames and Phase 3 products whose object / target name contains a Gaia id."""
+    raw = tap("eso", f"SELECT {RAW_COLS} FROM dbo.raw WHERE dp_cat = 'SCIENCE' AND "
+                     + eso_name_like(ids, "object"), timeout=600)  # fmt: skip
+    p3 = tap("eso", f"SELECT {P3_COLS} FROM ivoa.ObsCore WHERE "
+                    + eso_name_like(ids, "target_name"), timeout=600)  # fmt: skip
+    return raw, p3
+
+
+def eso_target(sid, ra, dec, by_name=(None, None)):
+    """Classified spectra (raw, Phase 3) for one target from the cone and the name answers."""
+    raw, p3 = _eso(ra, dec)
+    nr, np3 = by_name
+    if nr is not None and len(nr):
+        raw = pd.concat([raw, nr], ignore_index=True)
+    if np3 is not None and len(np3):
+        p3 = pd.concat([p3, np3], ignore_index=True)
+    r = eso_classify(raw, ra, dec, sid)
+    p = eso_classify(p3, ra, dec, sid, ra_col="s_ra", dec_col="s_dec", name_col="target_name")
+    r = r.drop_duplicates("dp_id")
+    p = p.drop_duplicates("dp_id")
+    sr = r[r.dp_tech.fillna("").str.contains(ESO_SPEC_RAW, case=False)]
+    sp = p[p.dataproduct_type.fillna("").str.contains(ESO_SPEC_P3, case=False)]
+    return r, p, sr, sp
+
+
+# controls: the standout itself (FEROS, offset header coordinates; the case the first sweep
+# missed), three tier-D rows of gaia_ns_candidates.csv that El-Badry et al. observed with
+# FEROS, and HD 10180 (HARPS, accurate coordinates).
+ESO_CTRL_FEROS = {6687541573416724608: 3, 4637171465304969216: 1, 5580526947012630912: 1,
+                  4524807699152454144: 1}  # minimum FEROS science frames expected  # fmt: skip
+
+
+def eso_controls() -> str:
+    cand = pd.read_csv(RESULTS / "gaia_ns_candidates.csv", usecols=["source_id", "ra", "dec"])
+    cand = cand.set_index("source_id")
+    ids = list(ESO_CTRL_FEROS)
+    nr, np3 = _eso_by_name(ids)
+    parts, good = [], True
+    for sid, need in ESO_CTRL_FEROS.items():
+        ra, dec = cand.loc[sid, ["ra", "dec"]]
+        r, _, _, _ = eso_target(sid, float(ra), float(dec))  # by position alone
+        f = r[r.instrument == "FEROS"]
+        byname = nr[nr.object.fillna("").str.contains(str(sid), regex=False)]
+        p3name = np3[np3.target_name.fillna("").str.contains(str(sid), regex=False)]
+        ok_ = len(f) >= need and len(byname) >= need
+        good &= ok_
+        parts.append(f"{sid}: {len(f)} FEROS by 3' position (max sep "
+                     f"{f.sep_arcsec.max() if len(f) else float('nan'):.0f}\"), {len(byname)} by name, "
+                     f"{len(p3name)} Phase 3 by name")  # fmt: skip
+    c, c3 = _eso(*CTRL_HD10180, r_arcsec=15)
+    c, c3 = within(c, *CTRL_HD10180, 15), within(c3, *CTRL_HD10180, 5, "s_ra", "s_dec")
+    nh = int((c.instrument == "HARPS").sum())
+    good &= nh > 0
+    parts.append(f'HD 10180: {len(c)} raw science frames within 15", {nh} HARPS; {len(c3)} Phase 3')
+    return f"{'pass' if good else 'FAIL'} ({'; '.join(parts)})"
 
 
 @guard
 def check_eso(targets):
-    c, c3 = _eso(*CTRL_HD10180)
-    ctrl = (f"{'pass' if (c.instrument == 'HARPS').any() else 'FAIL'} (HD 10180: {len(c)} raw "
-            f"science frames, {(c.instrument == 'HARPS').sum()} HARPS; {len(c3)} Phase 3)")  # fmt: skip
+    ctrl = eso_controls()
+    by_name = _eso_by_name(targets.source_id)
     out = []
     for t in targets.itertuples():
-        r, p = _eso(*pos(t, 2015.0))
-        spec_r = r[r.dp_tech.fillna("").str.contains("SPECTRUM|ECHELLE|IFU", case=False)]
-        spec_p = p[p.dataproduct_type.fillna("").str.contains("spectrum|cube", case=False)]
-        parts = [f"{x.instrument} {str(x.date_obs)[:10]} {x.prog_id} {x.exposure:.0f}s"
-                 for x in spec_r.itertuples()]  # fmt: skip
-        parts += [f"P3 {x.obs_collection}/{x.instrument_name} MJD {x.t_min:.1f} {x.proposal_id}"
-                  for x in spec_p.itertuples()]  # fmt: skip
-        other = len(r) - len(spec_r) + len(p) - len(spec_p)
-        out.append(row(t.source_id, "ESO archive (raw 15\" + Phase 3 5\")",
-                       "found" if parts else "not found", n=len(parts), control=ctrl,
+        ra, dec = pos(t, 2020.0)  # header epochs 2000-2025; 5" of proper motion is irrelevant
+        nr, np3 = (d[d[c].fillna("").str.contains(str(t.source_id), regex=False)]
+                   for d, c in zip(by_name, ("object", "target_name"), strict=True))  # fmt: skip
+        r, p, sr, sp = eso_target(t.source_id, ra, dec, (nr, np3))
+        spec = pd.concat([sr.assign(kind="raw"), sp.assign(kind="P3")], ignore_index=True)
+        parts = [f"{x.instrument} {str(x.date_obs)[:10]} {x.prog_id} {x.exposure:.0f}s "
+                 f"[{x.match}, {x.sep_arcsec:.0f}\", {x.object}]" for x in sr.itertuples()]  # fmt: skip
+        parts += [f"P3 {x.dp_id} {x.obs_collection}/{x.instrument_name} MJD {x.t_min:.2f} "
+                  f"{x.proposal_id} S/N {x.snr} [{x.match}, {x.sep_arcsec:.0f}\", {x.target_name}]"
+                  for x in sp.itertuples()]  # fmt: skip
+        other = len(r) - len(sr) + len(p) - len(sp)
+        out.append(row(t.source_id, f"ESO archive (raw + Phase 3, {ESO_R_WIDE:.0f}\" + Gaia id in name)",
+                       eso_status(spec), n=len(parts), control=ctrl,
+                       sep_arcsec=float(spec.sep_arcsec.min()) if len(spec) else np.nan,
                        detail=("; ".join(parts) if parts else "no spectra")
                               + (f"; {other} non-spectral frames/products" if other else "")))  # fmt: skip
     return out

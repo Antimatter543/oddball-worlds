@@ -163,3 +163,52 @@ def test_tsv_complete_detects_cut_streams():
 def test_split_journal_group():
     assert aw.split_group("J/A+A/*") == [f"J/A+A/{d}*" for d in range(1, 10)]
     assert aw.split_group("J/A+A/6*") == [] and aw.split_group("B/sb9") == []
+
+
+# ---------------------------------------------------------------- ESO regression (4 Dec 2026)
+# The four FEROS science frames of 6687541573416724608 as ESO's dbo.raw lists them (header
+# coordinates are the telescope's): the first sweep searched 15" and found none of them.
+STANDOUT = (6687541573416724608, 301.926899, -39.801545)  # DR4 position, J2017.5
+FEROS_FRAMES = pd.DataFrame({
+    "dp_id": ["FEROS.2022-08-24T04:52:03.865", "FEROS.2022-11-21T01:01:54.963",
+              "FEROS.2023-05-08T06:51:48.396", "FEROS.2023-06-15T07:28:30.567"],
+    "ra": [301.90329, 301.91093194, 301.89916111, 301.90193888],
+    "dec": [-39.78635, -39.79135, -39.78704, -39.78541],
+    "object": ["DR3_TARG6687541573416724608", "DR3_TARG6687541573416724608",
+               "ORBIT_TARG6687541573416724608", "ORBIT_TARG6687541573416724608"],
+    "dp_tech": ["ECHELLE"] * 4})  # fmt: skip
+
+
+def test_eso_regression_standout_frames_found_by_position():
+    sid, ra, dec = STANDOUT
+    seps = aw.sep_arcsec(ra, dec, FEROS_FRAMES.ra, FEROS_FRAMES.dec)
+    assert (seps > 15).all() and (seps < 120).all()  # why the old 15" radius missed them
+    # by position alone (names hidden), every frame comes back within the wide radius
+    anon = FEROS_FRAMES.assign(object="SOMETHING")
+    c = aw.eso_classify(anon, ra, dec, sid)
+    assert len(c) == 4 and set(c.match) == {"nearby"}
+    assert aw.eso_status(c) == "possible (nearby, other name)"
+    # with the real names they are the star's frames at any separation
+    c = aw.eso_classify(FEROS_FRAMES, ra, dec, sid)
+    assert set(c.match) == {"name"} and aw.eso_status(c) == "found"
+    # a frame named for the star is kept even far outside the cone
+    far = FEROS_FRAMES.iloc[:1].assign(ra=ra + 1.0)
+    assert len(aw.eso_classify(far, ra, dec, sid)) == 1
+    # the wide radius must cover the observed FEROS offsets with margin
+    assert aw.ESO_R_WIDE >= 1.5 * seps.max()
+
+
+def test_eso_classify_position_and_rejects():
+    sid, ra, dec = STANDOUT
+    d = pd.DataFrame({"ra": [ra, ra, ra + 0.5], "dec": [dec + 5 / 3600, dec + 300 / 3600, dec],
+                      "object": ["HD 1", "HD 2", "HD 3"], "dp_tech": ["ECHELLE"] * 3})  # fmt: skip
+    c = aw.eso_classify(d, ra, dec, sid)
+    assert list(c.object) == ["HD 1"] and c.match.iloc[0] == "position"
+    assert aw.eso_status(c) == "found"
+    assert aw.eso_status(c.iloc[:0]) == "not found"
+    assert len(aw.eso_classify(pd.DataFrame(columns=["ra", "dec", "object"]), ra, dec, sid)) == 0
+
+
+def test_eso_name_like_is_one_clause():
+    q = aw.eso_name_like([1, 22], "object")
+    assert q == "(object LIKE '%1%' OR object LIKE '%22%')"
