@@ -1,0 +1,125 @@
+# refs.bib: 53 entries; checked 2026-12-04 08:11 UTC
+[OK] gaia2016
+  crossref: Gaia Collaboration, Prusti, de Bruijne, Brown et al. (2016) Astronomy &amp; Astrophysics 595, A1: the gaia mission
+  arXiv:1609.04153:  Gaia Collaboration (2016) The Gaia mission | journal_ref: - | doi: 10.1051/0004-6361/201629272
+[OK*] gaiadr4
+  ! manual (no doi or eprint)
+  ! explained: checked by hand: the Gaia DR4 documentation bibliography lists 'Gaia Collaboration, A. Brown, and A. Vallenari (2026b) Gaia Data Release 4: content and properties. submitted.'
+[OK] gaiadr3
+  crossref: Gaia Collaboration, Vallenari, Brown, Prusti et al. (2023) Astronomy &amp; Astrophysics 674, A1: gaia data release 3 summary of the content and survey properties
+[OK] arenou2023
+  crossref: Gaia Collaboration, Arenou, Babusiaux, Barstow et al. (2023) Astronomy &amp; Astrophysics 674, A34: gaia data release 3 stellar multiplicity a teaser for the hidden treasure
+[OK] gaiabhdr4
+  arXiv:2612.04279:  Gaia Collaboration, T. Mazeh, P. Panuzzo, B. Holl et al. (2026) Gaia Data Release 4: Dormant black holes discovered in binaries | journal_ref: - | doi: -
+[OK] bashi2026
+  arXiv:2612.02782: D. Bashi, T. Mazeh, S. Faigler, G. M. Seabroke et al. (2026) Gaia Data Release 4: Spectroscopic characterisation of astrometric binaries via a line integral analysis of Ga | journal_ref: - | doi: -
+[OK] panuzzo2024
+  crossref: Gaia Collaboration, Panuzzo, Mazeh, Arenou et al. (2024) Astronomy &amp; Astrophysics 686, L2: discovery of a dormant 33 solar mass black hole in pre release gaia astrometry
+  arXiv:2404.10486:  Gaia Collaboration, P. Panuzzo, T. Mazeh, F. Arenou et al. (2024) Discovery of a dormant 33 solar-mass black hole in pre-release Gaia astrometry | journal_ref: - | doi: 10.1051/0004-6361/202449763
+[OK*] elbadry2023bh1
+  crossref: El-Badry, Rix, Quataert, Howard et al. (2022) Monthly Notices of the Royal Astronomical Society 518, 1057: a sun like star orbiting a black hole
+  ! year bib=2023 registry=2022
+  ! explained: year: MNRAS 518(1) is the January 2023 issue (the ADS export in the source of arXiv:2608.06453 gives year 2023, month jan); Crossref's print date is 2022-11-18
+[OK] elbadry2023bh2
+  crossref: El-Badry, Rix, Cendes, Rodriguez et al. (2023) Monthly Notices of the Royal Astronomical Society 521, 4323: a red giant orbiting a black hole
+[OK] elbadry2024ns
+  crossref: El-Badry, Rix, Latham, Shahaf et al. (2024) The Open Journal of Astrophysics 7, : a population of neutron star candidates in wide orbits from gaia astrometry
+  arXiv:2405.00089: Kareem El-Badry, Hans-Walter Rix, David W. Latham, Sahar Shahaf et al. (2024) A population of neutron star candidates in wide orbits from Gaia astrometry | journal_ref: - | doi: 10.33232/001c.121261
+[OK] elbadry2026
+  crossref: El-Badry, Latham, Rix, Bieryla et al. (2026) The Open Journal of Astrophysics 9, : spectroscopic follow up of compact object binary candidates from gaia dr3 white dwarfs neutron stars black hol
+  arXiv:2608.06453: Kareem El-Badry, David W. Latham, Hans-Walter Rix, Allyson Bieryla et al. (2026) Spectroscopic follow-up of compact object binary candidates from Gaia DR3: White dwarfs, neutron stars, black  | journal_ref: - | doi: 10.33232/001c.172274
+[OK] shahaf2019
+  crossref: Shahaf, Mazeh, Faigler, Holl (2019) Monthly Notices of the Royal Astronomical Society 487, 5610: triage of astrometric binaries how to find triple systems and dormant black hole secondaries in the gaia orbit
+[OK*] shahaf2023
+  crossref: Shahaf, Bashi, Mazeh, Faigler et al. (2022) Monthly Notices of the Royal Astronomical Society 518, 2991: triage of the gaia dr3 astrometric orbits i a sample of binaries with probable compact companions
+  arXiv:2209.00828: Sahar Shahaf, Dolev Bashi, Tsevi Mazeh, Simchon Faigler et al. (2022) Triage of the Gaia DR3 astrometric orbits. I. A sample of binaries with probable compact companions | journal_ref: - | doi: 10.1093/mnras/stac3290
+  ! year bib=2023 registry=2022
+  ! explained: year: MNRAS 518(2), January 2023 (ADS export in arXiv:2608.06453: year 2023, month jan); Crossref's print date is 2022
+[OK] shahaf2024
+  crossref: Shahaf, Hallakoun, Mazeh, Ben-Ami et al. (2024) Monthly Notices of the Royal Astronomical Society 529, 3729: triage of the gaia dr3 astrometric orbits ii a census of white dwarfs
+  arXiv:2309.15143: S. Shahaf, N. Hallakoun, T. Mazeh, S. Ben-Ami et al. (2023) Triage of the Gaia DR3 astrometric orbits. II. A census of white dwarfs | journal_ref: - | doi: -
+[OK] andrews2022
+  arXiv:2207.00680: Jeff J. Andrews, Kirsty Taggart, Ryan Foley (2022) A Sample of Neutron Star and Black Hole Binaries Detected through Gaia DR3 Astrometry | journal_ref: - | doi: -
+[OK] nelemans2026
+  arXiv:2611.36976: Gijs Nelemans, Paul Groot, Anthony G. A. Brown, James Munday et al. (2026) The Astrometric Companion Mass Function: Two white dwarf -- neutron star candidates and a tool for finding whi | journal_ref: - | doi: -
+[OK] muellerhorn2026
+  crossref: Müller-Horn, Rix, El-Badry, Pennell et al. (2026) Astronomy &amp; Astrophysics 709, A62: dormant black hole candidates from gaia dr3 summary diagnostics
+  arXiv:2510.05982: Johanna Müller-Horn, Hans-Walter Rix, Kareem El-Badry, Ben Pennell et al. (2025) Dormant black hole candidates from Gaia DR3 summary diagnostics | journal_ref: A&A 709, A62 (2026) | doi: 10.1051/0004-6361/202557587
+[OK] pecaut2013
+  crossref: Pecaut, Mamajek (2013) The Astrophysical Journal Supplement Series 208, 9: intrinsic colors temperatures and bolometric corrections of pre main sequence stars
+[OK] eggleton1983
+  crossref: Eggleton (1983) The Astrophysical Journal 268, 368: approximations to the radii of roche lobes
+[OK] ochsenbein2000
+  crossref: Ochsenbein, Bauer, Marcout (2000) Astronomy and Astrophysics Supplement Series 143, 23: the vizier database of astronomical catalogues
+[OK] wenger2000
+  crossref: Wenger, Ochsenbein, Egret, Dubois et al. (2000) Astronomy and Astrophysics Supplement Series 143, 9: the simbad astronomical database the cds reference database for astronomical objects
+[OK] martin2005
+  crossref: Martin, Fanson, Schiminovich, Morrissey et al. (2005) The Astrophysical Journal 619, L1: the galaxy evolution explorer a space ultraviolet survey mission
+[OK] skrutskie2006
+  crossref: Skrutskie, Cutri, Stiening, Weinberg et al. (2006) The Astronomical Journal 131, 1163: the two micron all sky survey 2mass
+[OK] wright2010
+  crossref: Wright, Eisenhardt, Mainzer, Ressler et al. (2010) The Astronomical Journal 140, 1868: the wide field infrared survey explorer wise mission description and initial on orbit performance
+[OK] cui2012
+  crossref: Cui, Zhao, Chu, Li et al. (2012) Research in Astronomy and Astrophysics 12, 1197: the large sky area multi object fiber spectroscopic telescope lamost
+[OK] bellm2019
+  crossref: Bellm, Kulkarni, Graham, Dekany et al. (2019) Publications of the Astronomical Society of the Pacific 131, 018002: the zwicky transient facility system overview performance and first results
+[OK] abdurrouf2022
+  crossref: Abdurro’uf, Accetta, Aerts, Silva Aguirre et al. (2022) The Astrophysical Journal Supplement Series 259, 35: the seventeenth data release of the sloan digital sky surveys complete release of manga mastar and apogee 2 da
+[OK] sdss2025
+  arXiv:2507.07093:  SDSS Collaboration, Gautham Adamane Pallathadka, Mojgan Aghakhanloo, James Aird et al. (2025) The Nineteenth Data Release of the Sloan Digital Sky Survey | journal_ref: - | doi: -
+[OK] buder2025
+  crossref: Buder, Kos, Wang, McKenzie et al. (2025) Publications of the Astronomical Society of Australia 42, e051: the galah survey data release 4
+  arXiv:2409.19858: S. Buder, J. Kos, E. X. Wang, M. McKenzie et al. (2024) The GALAH Survey: Data Release 4 | journal_ref: - | doi: -
+[OK] steinmetz2020
+  crossref: Steinmetz, Matijevič, Enke, Zwitter et al. (2020) The Astronomical Journal 160, 82: the sixth data release of the radial velocity experiment rave i survey description spectra and radial velociti
+[OK] gilmore2022
+  crossref: Gilmore, Randich, Worley, Hourihane et al. (2022) Astronomy &amp; Astrophysics 666, A120: the gaia eso public spectroscopic survey motivation implementation giraffe data processing analysis and final 
+[OK*] pourbaix2004
+  crossref: Pourbaix, Tokovinin, Batten, Fekel et al. (2004) Astronomy &amp; Astrophysics 424, 727: s mathsf b 9 the ninth catalogue of spectroscopic binary orbits
+  ! title overlap 0.58
+  ! explained: title: Crossref's title carries MathML markup for 'SB9'
+[OK] boller2016
+  crossref: Boller, Freyberg, Trümper, Haberl et al. (2016) Astronomy &amp; Astrophysics 588, A103: second rosat all sky survey 2rxs source catalogue
+[OK] merloni2024
+  crossref: Merloni, Lamer, Liu, Ramos-Ceja et al. (2024) Astronomy &amp; Astrophysics 682, A34: the srg erosita all sky survey first x ray catalogues and data release of the western galactic hemisphere
+[OK] evans2020
+  crossref: Evans, Page, Osborne, Beardmore et al. (2020) The Astrophysical Journal Supplement Series 247, 54: 2sxps an improved and expanded swift x ray telescope point source catalog
+[OK] webb2020
+  crossref: Webb, Coriat, Traulsen, Ballet et al. (2020) Astronomy &amp; Astrophysics 641, A136: the xmm newton serendipitous survey ix the fourth xmm newton serendipitous source catalogue
+[OK] evans2010
+  crossref: Evans, Primini, Glotfelty, Anderson et al. (2010) The Astrophysical Journal Supplement Series 189, 37: the chandra source catalog
+[OK] condon1998
+  crossref: Condon, Cotton, Greisen, Yin et al. (1998) The Astronomical Journal 115, 1693: the nrao vla sky survey
+[OK] mauch2003
+  crossref: Mauch, Murphy, Buttery, Curran et al. (2003) Monthly Notices of the Royal Astronomical Society 342, 1117: sumss a wide field radio imaging survey of the southern sky ii the source catalogue
+[OK] becker1995
+  crossref: Becker, White, Helfand (1995) The Astrophysical Journal 450, 559: the first survey faint images of the radio sky at twenty centimeters
+[OK] lacy2020
+  crossref: Lacy, Baum, Chandler, Chatterjee et al. (2020) Publications of the Astronomical Society of the Pacific 132, 035001: the karl g jansky very large array sky survey vlass science case and survey design
+[OK] mcconnell2020
+  crossref: McConnell, Hale, Lenc, Banfield et al. (2020) Publications of the Astronomical Society of Australia 37, e048: the rapid askap continuum survey i design and first results
+[OK] shimwell2022
+  crossref: Shimwell, Hardcastle, Tasse, Best et al. (2022) Astronomy &amp; Astrophysics 659, A1: the lofar two metre sky survey v second data release
+[OK] ballet2023
+  arXiv:2307.12546: J. Ballet, P. Bruel, T. H. Burnett, B. Lott et al. (2023) Fermi Large Area Telescope Fourth Source Catalog Data Release 4 (4FGL-DR4) | journal_ref: - | doi: -
+[OK] manchester2005
+  crossref: Manchester, Hobbs, Teoh, Hobbs (2005) The Astronomical Journal 129, 1993: the australia telescope national facility pulsar catalogue
+[OK*] mann2019
+  crossref: Mann, Dupuy, Kraus, Gaidos et al. (2019) The Astrophysical Journal 871, 63: how to constrain your m dwarf ii the massluminositymetallicity relation from 0 075 to 0 70 solar masses
+  ! title overlap 0.79
+  ! explained: title: Crossref writes 'Mass-Luminosity-Metallicity' with en dashes, which the normaliser joins into one word; the title is otherwise identical
+[OK*] kaufer1999
+  ! manual (no doi or eprint)
+  ! explained: checked by hand: The Messenger 95, pp. 8-12, title and the eight authors read from ESO's PDF of the article (eso.org/sci/publications/messenger/archive/no.95-mar99/messenger-no95-8-12.pdf); ESO's FEROS page names it as the reference paper; no DOI
+[OK] husser2013
+  crossref: Husser, Wende-von Berg, Dreizler, Homeier et al. (2013) Astronomy &amp; Astrophysics 553, A6: a new extensive library of phoenix stellar atmospheres and synthetic spectra
+[OK] soubiran2018
+  crossref: Soubiran, Jasniewicz, Chemin, Zurbach et al. (2018) Astronomy &amp; Astrophysics 616, A7: gaia data release 2 the catalogue of radial velocity standard stars
+[OK] soubiran2016
+  crossref: Soubiran, Le Campion, Brouillet, Chemin (2016) Astronomy &amp; Astrophysics 591, A118: the pastel catalogue 2016 version
+[OK] astropy2022
+  crossref: The Astropy Collaboration, Price-Whelan, Lim, Earl et al. (2022) The Astrophysical Journal 935, 167: the astropy project sustaining and growing a community oriented open source project and the latest major relea
+[OK] noll2012
+  crossref: Noll, Kausch, Barden, Jones et al. (2012) Astronomy &amp; Astrophysics 543, A92: an atmospheric radiation model for cerro paranal i the optical spectral range
+[OK] elbadry2026data
+  crossref: El-Badry (2026) CaltechDATA , : spectra radial velocities and summary tables from gaia dr3 compact object binary candidate follow up

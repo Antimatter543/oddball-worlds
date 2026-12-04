@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Archival FEROS velocities agree with the Gaia DR4 orbit of the 1.5 Msun dark-companion candidate Gaia DR4 6687541573416724608, with nine further candidates and a null black-hole search"
+type: software
+authors:
+  - family-names: Fowdar
+    given-names: Yuvraj
+    affiliation: "Independent, Brisbane, Australia"
+    orcid: "https://orcid.org/0009-0001-3638-2384"
+repository-code: "https://github.com/Antimatter543/oddball-worlds"
+url: "https://antimatter543.github.io/oddball-worlds/"
+license: MIT
+date-released: "2026-12-04"
+keywords:
+  - Gaia DR4
+  - astrometric binaries
+  - neutron stars
+  - white dwarfs
+  - black holes
+  - FEROS

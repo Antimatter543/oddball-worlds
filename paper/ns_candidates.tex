@@ -1,0 +1,632 @@
+% Gaia DR4 6687541573416724608: archival FEROS velocities and the DR4 orbit; nine further
+% neutron-star candidates; a null search for black holes outside the DR4 black-hole table.
+% Build: see paper/Makefile (make -C paper). Tables and number macros in generated/ come from
+% paper/make_tables.py, the forecast figure from paper/make_figures.py; do not edit them by hand.
+% Sources: docs/spikes/gaia_ns_search.md (incl. its correction block and the sections "Gaia's own
+% spectra of the standout" and "Ground-based FEROS spectra of the standout"),
+% docs/spikes/gaia_bh_beyond.md and results/gaia_bh/*.csv.
+\documentclass[10pt,a4paper,twocolumn]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1.5cm,columnsep=0.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[round,sort]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{1.4ex plus .5ex minus .3ex}{0.7ex}
+\titlespacing*{\paragraph}{0pt}{0.6ex plus .3ex}{0.8em}
+
+\graphicspath{{../docs/img/}}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt,leftmargin=1.2em}
+\setlength{\parskip}{2pt}
+\renewcommand{\arraystretch}{1.1}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\newcommand{\msun}{M_\odot}
+\newcommand{\arcmin}{$^{\prime}$}
+\newcommand{\arcsec}{$^{\prime\prime}$}
+\newcommand{\kms}{km\,s$^{-1}$}
+\newcommand{\gid}[1]{\texttt{#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\providecommand{\eprint}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\input{generated/numbers.tex}
+\input{generated/build_info.tex}
+
+\title{Archival FEROS velocities agree with the \textit{Gaia} DR4 orbit of the
+1.5\,$M_\odot$ dark-companion candidate \textit{Gaia} DR4 6687541573416724608, with nine
+further candidates and a null black-hole search}
+\author{Yuvraj Fowdar\\[2pt]
+\small Independent researcher, Brisbane, Australia\\
+\small ORCID: \href{https://orcid.org/0009-0001-3638-2384}{0009-0001-3638-2384}\\
+\small Contact: \url{https://github.com/Antimatter543/oddball-worlds}}
+\date{4 December 2026}
+
+\begin{document}
+\sloppy
+\raggedbottom
+\twocolumn[{%
+\maketitle
+\vspace{-1.5em}
+\begin{center}\begin{minipage}{0.92\textwidth}
+\small\noindent\textbf{Abstract.} \textit{Gaia} DR4 \SOid{} ($G=\SOG$, \SOdist\,pc) is a known
+compact-object candidate: \citet{elbadry2026} list it, from its DR3 orbit, among their
+astrometrically selected candidates, with spectroscopy and the note ``RV follow-up incomplete'',
+but give no orbit or mass for it. Its DR4 astrometric orbit ($P=\SOP$\,d, $e=\SOe$) implies a dark
+companion of $\SOmcat\,\msun$ (16th--50th--84th percentiles). We test that orbit with data it did
+not use. The \SOnrv{} \textit{Gaia} epoch radial velocities (RVs) follow the predicted
+dark-companion curve ($\chi^2=41.8$ for 38 degrees of freedom, only the systemic velocity
+fitted). RVs that we measured from the three reduced FEROS spectra in the ESO archive, taken in
+2022--2023 by El-Badry et al.'s programmes, agree with the DR4 orbit to within $0.7\sigma$ and miss
+the DR3 orbit's predictions for the 2023 epochs by $12$--$15\sigma$. \textit{Gaia} and FEROS RVs
+together give, without the parallax, a companion mass of 1.44--1.54--1.64\,$\msun$ (7\% of draws
+below $1.4\,\msun$). The FEROS spectra show no second set of lines (a star giving more than about
+5\% of the light would have been seen at velocity offsets of 30\,\kms{} or more) and no barium or
+yttrium enhancement, while stars listed as barium, Sr or CH stars, measured the same way, are
+recovered as enhanced.
+These results do not distinguish a neutron star from a massive white dwarf, a pair of white
+dwarfs, or a white dwarf with a faint red dwarf. On \textit{Gaia}'s velocity scale we predict
+$+18.7$ (17.3 to 20.2)\,\kms{} for mid-March 2027. Nine further DR4 candidates (median dark
+masses 1.56--2.27\,$\msun$) rest on DR4 astrometry alone; apart from one low-resolution LAMOST
+spectrum, we found no ground-based spectra of them. A search for black holes outside the DR4
+black-hole table leaves one of 2,618 sources, most likely a spurious orbit. These are candidates,
+not discoveries.
+\end{minipage}\end{center}\vspace{1.0em}}]
+
+\section{Introduction}\label{sec:intro}
+
+A star orbiting a dormant neutron star or black hole moves on the sky as if alone, apart from a
+small orbital wobble, which \textit{Gaia} measures. Its third data release (DR3) published the
+first large catalogue of astrometric orbits \citep{gaiadr3,arenou2023}, which led to the black
+holes Gaia BH1 and BH2 \citep{elbadry2023bh1,elbadry2023bh2}, to Gaia BH3 \citep{panuzzo2024},
+and to samples of probable neutron-star or black-hole companions
+\citep{andrews2022,shahaf2023}. \citet{elbadry2024ns} followed up 21 solar-type stars with dark
+companions near $1.4\,\msun$, most simply interpreted as neutron stars, and \citet{elbadry2026}
+reported the full DR3 follow-up programme (227 candidates): about 60 per cent of the astrometric
+candidates host compact objects, and tight double white dwarfs may masquerade as neutron stars.
+\citet{shahaf2024} identified nearly 3,200 DR3 binaries with a probable white-dwarf companion,
+and \citet{muellerhorn2026} inferred companion masses from DR3 summary statistics.
+DR4 \citep{gaiadr4} extends the baseline from about 1,000 to about 1,850 days and publishes
+orbits, masses, per-visit astrometry and epoch RVs. The DR4 team found 26 high-confidence dormant
+black holes \citep{gaiabhdr4}, \citet{bashi2026} derived RV semi-amplitudes from the
+\textit{Gaia} RVS spectra for over half a million astrometric binaries, and \citet{nelemans2026}
+adapted the mass-ratio function to white-dwarf primaries. When we searched (3--4 December 2026)
+we found no dedicated DR4 neutron-star candidate list.
+
+This note reports a search of DR4 for low-mass stars with dark companions heavier than
+$1.4\,\msun$ (Sects.~\ref{sec:data}--\ref{sec:results}), and a search for black holes outside the
+DR4 black-hole table (Sect.~\ref{sec:bh}). The strongest neutron-star-search candidate,
+\SOid, turned out to be El-Badry et al.'s DR3 candidate, and the archival spectra used in
+Sect.~\ref{sec:standout} are theirs. For that star this note contributes: the DR4 orbit; its
+agreement with \textit{Gaia}'s epoch RVs and with RVs we measured from the public FEROS spectra;
+the rejection of the DR3 period; limits on a second set of lines and on s-process enrichment; and
+a velocity forecast (Fig.~\ref{fig:feros}). The other nine candidates are not in the tables of
+\citet{elbadry2026} (checked by identifier) and have no ESO spectra within 3\arcmin{} or under
+their \textit{Gaia} identifiers. Section~\ref{sec:limits} lists what was not checked.
+
+\paragraph{Disclosure of method.} The analysis code and this text were produced by AI coding
+agents (Anthropic's Claude) directed and reviewed by the author. All numbers come from scripts in
+the repository (Sect.~\ref{sec:avail}) and are reproducible from public data. Nothing in this note
+is claimed as a discovery.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{gaia_ns_feros_rv_6687541573416724608.png}
+\caption{RVs of \SOid{} against its DR4 astrometric orbit. Solid line and band: the DR4 orbit
+(16th--84th percentiles), with amplitude and systemic velocity fitted to \textit{Gaia}'s epoch RVs,
+on \textit{Gaia}'s scale. Dashed: the DR3 orbit with its own systemic velocity and amplitude.
+Circles: the \SOnrv{} \textit{Gaia} DR4 epoch RVs. Squares: our RVs from the three ESO reduced
+FEROS spectra (Table~\ref{tab:feros}). Dotted vertical lines: DR4 periastron passages. Right:
+2022--2023. Figure from the repository (\texttt{docs/img/gaia\_ns\_feros\_rv\_\SOid.png}).}
+\label{fig:feros}
+\end{figure*}
+
+\section{Data and selection}\label{sec:data}
+
+\paragraph{Masses.} We used the DR4 tables \texttt{nss\_masses} and \texttt{nss\_two\_body\_orbit}
+(with their supplementary tables), paired by source and solution type. DR4 gives the visible
+star's mass $m_1$ from isochrones. We recomputed the mass of a dark companion by Monte Carlo
+(3,000 draws per source) from the photocentre semi-major axis $a_0$, the parallax $\varpi$ and
+the period $P$, through $(a_0/\varpi)^3/P^2 = m_2^3/(m_1+m_2)^2$ (AU, yr, $\msun$), with $m_1$ drawn
+from DR4's asymmetric range, the parallax corrected by each source's
+\texttt{tentative\_parallax\_bias} (about $-0.05$\,mas) and a 7\,$\mu$as systematic. This
+``catalogue'' mass is the quoted value throughout. A luminous companion moves the photocentre
+less than the star, so the estimate is only right for a dark companion. A per-visit covariance
+draw reproduces DR4's published errors on $a_0$ and $\varpi$ to four digits, and the catalogue
+masses agree with DR4's own \texttt{nss\_masses} to ${\sim}0.01\,\msun$ for every
+astrometry-only solution; for joint astrometric + spectroscopic solutions DR4 takes the mass from
+the RV amplitude instead.
+
+\paragraph{Funnel and vetting.} Table~\ref{tab:funnel_ns} gives the catalogue steps. The
+astrometric mass-ratio function (AMRF) of \citet{shahaf2019} scales $a_0$ by $m_1$ and $P$; its
+``class III'' means that neither a main-sequence companion nor a pair of main-sequence stars
+could produce the wobble given the light they would add. We required class III with $a_0$
+lowered by one standard deviation. The 126-row black-hole table of \citet{gaiabhdr4} is excluded
+but used as a control. The first cuts (significance $\ge10$, $e<0.8$, $P<1500$\,d, no period
+within 3\% of a scan-law period) removed known objects (the template Gaia-BHOI-099, Gaia BH1,
+several solid DR4 black holes) and were loosened using them, so they are calibrated on known
+positives but are not independent of the recovery test. Of El-Badry et al.'s 21 neutron-star
+candidates, 20 have astrometric DR4 masses, 4 pass every step and 15 are lost at the
+$1.4\,\msun$ cut. Of the 104 sources, 24 were excluded outright (tier X): 18 for a $>5\sigma$
+3rd/5th scan-angle harmonic at $P<1$\,yr \citep[the criterion of][]{gaiabhdr4}, 4 off the main
+sequence, 2 whose mass fell below $1.4\,\msun$ with their own parallax bias and 1 for image-shape
+flags. Periods of heavy-companion candidates pile up at 42.6--100\,d; \textit{Gaia}'s epoch RVs,
+fitted with the astrometric orbit shape held fixed, show that all six short-period ($<130$\,d)
+sources with an informative test move 3--88$\sigma$ less than their orbit requires, while all six
+long-period ones agree. Short-period sources are therefore tier E (38), not recommended; 32
+long-period sources that passed vetting but were not refitted are tier D.
+
+\begin{table*}[t]
+\centering\small
+\caption{Neutron-star search: catalogue steps. Counts from the write-up
+\texttt{docs/spikes/gaia\_ns\_search.md}, parsed by \texttt{paper/make\_tables.py}. ``Dark mass''
+is the catalogue Monte-Carlo mass of a dark companion.}
+\label{tab:funnel_ns}
+\input{generated/funnel_ns.tex}
+\end{table*}
+
+\paragraph{Refits.} For ten long-period sources (the cap of this pass) we downloaded DR4's
+per-visit astrometry and binned it per transit as DR4's fit used it; the published orbit
+reproduces DR4's goodness-of-fit to $10^{-7}$ for every source. We then ran, with DR4's
+astrometric jitter added: a global period search (10--3,000\,d); 100 pure-noise and 100
+scan-angle-signal simulations; a 200-sample bootstrap, including the bootstrap criterion of
+\citet{gaiabhdr4}; a drop-one-year jackknife; and a toy blend model. As a control, the same refit
+on six rows that the DR4 black-hole table refutes and two that it grades solid fails all six and
+passes both; five of the six were refuted for a bad bootstrap and only one has a long period, so
+the control shows that the refit catches orbits that fall apart under resampling, not that it
+catches a stable but wrong long-period orbit.
+
+\paragraph{Tiers.} \textbf{A}: the refit passes every test, the companion mass is above
+$1.4\,\msun$ at its 16th percentile in every estimate, significance ($a_0/\sigma_{a_0}$) $\ge15$,
+no scan-angle warning, $P<1500$\,d, mass log-width $(\ln m_{2,84}-\ln m_{2,16})/2\le0.12$, and
+not in any published list we checked. \textbf{B}: the refit passes with at least one named doubt.
+\textbf{C}: a refit test fails, or DR4's own mass is at or below $1.4\,\msun$ at the median. The
+log-width rule comes from an estimate of up-scatter: among long-period orbits passing the quality
+cuts, about one in six of the precise selections could be lighter companions measured high, and
+the imprecise ones cannot be told apart from them. The tiers were assigned before the listing of
+\SOid{} by \citet{elbadry2026} was found; by the last criterion it would no longer be tier A, and
+we keep the scripts' tier and record the conflict here.
+
+\section{The ten candidates}\label{sec:results}
+
+Table~\ref{tab:cands} lists the ten refitted candidates (\NA{} A, \NB{} B, \NC{} C); the full
+\Nrows-row table with every tier and reason is \texttt{results/gaia\_bh/gaia\_ns\_candidates.csv}.
+In Fig.~\ref{fig:m1m2} they lie at the top edge of the population of El-Badry et al.'s DR3
+neutron-star candidates, except \gid{2820326936759269760} ($m_1=0.29\,\msun$). Apart from
+\SOid{} (Sect.~\ref{sec:standout}), notes from the refit and catalogue checks:
+\begin{itemize}
+\item \gid{3723361785181985280}, \gid{5256040690352632064} (A): every test passes, but all evidence
+is DR4 astrometry (too faint for \textit{Gaia} epoch RVs; no DR3 orbit; no SIMBAD entry). The
+second is at 1.7\,kpc, where the parallax-bias correction alone is worth ${\sim}30\%$ in mass.
+\item \gid{1826472402163269120} (B): a $G=20.0$ star 1.46\arcsec{} away (DR4 parallax 0.11\,mas,
+DR3 0.89\,mas against the target's 0.94); it passes the blend test, but a neighbour could bias
+some transits.
+\item \gid{5805568321200905728} (B): scan-angle residual signal at 5.2$\sigma$.
+\item \gid{4483329000943305344}, \gid{1339962382546739072} (B): masses uncertain by about $\pm20$
+and $\pm18$\%, where up-scatter can explain as many sources as pass the cut.
+\item \gid{1850894135919411840} (C): joint astrometric + RV solution; astrometric mass
+1.50--1.56--1.62\,$\msun$ against DR4's RV-based 1.20--1.39--1.59\,$\msun$. One LAMOST DR11
+low-resolution RV ($-12.6\pm2.7$\,\kms) neither supports nor undermines the orbit.
+\item \gid{1319279645410447744} (C): period not pinned (dropping single years gives 2,206 or
+3,947\,d).
+\item \gid{2820326936759269760} (C): a $0.29\,\msun$ M dwarf at 457\,pc, the closest analogue of
+Gaia-BHOI-099; the orbit is clearly present ($\Delta\chi^2=821$ against a noise maximum of 33) but
+fails the DR4 bootstrap criterion. If the orbit and parallax hold, the companion is compact.
+\end{itemize}
+The catalogue masses, a covariance draw from the per-visit fit and the refit bootstrap agree to a
+few per cent; all reuse the same transits, so the agreement shows the fit is stable, not that the
+mass is right.
+
+\begin{table*}[t]
+\centering\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\caption{The ten refitted candidates, ordered by tier and then by significance. Coordinates are
+rounded (the source\_id is the identifier). $m_1$: DR4 isochrone mass with its range. $m_2$
+(catalogue): our Monte-Carlo dark-companion mass from DR4's $a_0$, parallax and $P$ (median with
+16th and 84th percentiles; the quoted value). $m_2$ (DR4): DR4's \texttt{nss\_masses}, which for
+the joint astrometric + RV solution of \gid{1850894135919411840} comes from the RV amplitude. The
+RV-only mass of \SOid{} in the last column uses \textit{Gaia} RVs only; with FEROS it is
+1.44--1.54--1.64 (Sect.~\ref{sec:feros}). Generated from \texttt{gaia\_ns\_candidates.csv}.}
+\label{tab:cands}
+\input{generated/candidates.tex}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\columnwidth]{gaia_ns_m1m2.png}
+\caption{Dark-companion mass (16th percentile) against visible-star mass. Small grey points: DR4
+astrometric orbits with a dark-companion mass estimate. Green circles: El-Badry et al.'s DR3
+neutron-star candidates at their DR4 values. Purple squares: DR4 black-hole table. Star, diamonds
+and dark-grey circles: tiers A, B, C (in greyscale the last two circle sets differ only in
+shade). Red line: $1.4\,\msun$; dashed: $m_2=m_1$. From \texttt{docs/img/gaia\_ns\_m1m2.png}.}
+\label{fig:m1m2}
+\end{figure}
+
+\section{\textit{Gaia} DR4\\ \SOid}\label{sec:standout}
+
+\paragraph{The DR4 orbit.} A $G=\SOG$ F/G dwarf at \SOdist\,pc (RA \SOra, Dec \SOdec;
+dust-corrected $G_{\rm BP}-G_{\rm RP}=\SObprp$, $M_G=\SOabsg$, $m_1=\SOmone$
+(\SOmonelo--\SOmonehi)\,$\msun$) with an astrometry-only DR4 orbit: $P=\SOP$\,d, $e=\SOe$,
+$a_0=\SOaz$\,mas, significance \SOsig. Its dark-companion mass is \SOmcat\,$\msun$; DR4's own is
+\SOmdr\,$\msun$. Refitted from \SOrefitn{} binned transits, the orbit reproduces DR4's $\chi^2$,
+is found again by the period search, and improves on a single star by $\Delta\chi^2=317{,}120$
+against at most \SOnullmax{} in noise simulations; all bootstrap resamples and jackknife subsets
+stay at its period, and \SObootfrac\% of bootstrap masses fall below $1.4\,\msun$. The
+\textit{Gaia} light curve is flat (\SOlcstd\,mmag scatter, \SOlcerr{} expected). DR3 GSP-Spec
+gives $T_{\rm eff}=6408$\,K, $\log g=4.01$, $[\mathrm{M/H}]=-0.45$; DR4 GSP-Spec gives 6284\,K,
+4.52, $-0.54$ (calibrated) or 6135\,K, 4.17, $-0.70$ (neural-network version); other catalogue
+metallicities range from $-0.5$ to $-1.1$.
+
+\paragraph{Earlier listings.} DR3 fitted a joint astrometric + spectroscopic orbit
+($P=1125\pm32$\,d, $e=0.78$, $a_0=\SOdrthreeaz$\,mas, $K=\SOdrthreeK$\,\kms) from less than one
+orbit of data. \citet{elbadry2026} list the star (as \textit{Gaia} DR3 \SOid) in their appendix
+table of 76 astrometrically selected candidates, with that DR3 orbit, spectroscopy ``MagE,
+FEROS'' and the note ``RV follow-up incomplete''; the paper gives no orbit, $K$ or mass for it,
+and their public RV table \citep[1,292 RVs of 75 sources;][]{elbadry2026data} has no rows for it.
+\citet{muellerhorn2026} list it in their main-sequence table, fitted from DR3 summary statistics
+with DR3's single-star parallax (4.12\,mas; the orbital solutions give 2.77--2.81\,mas): period
+\MHper\,d, companion mass $\MHmass^{+\MHup}_{-\MHlo}\,\msun$, final quality flag \MHqual. SIMBAD
+lists it as UCAC4 251-188563, citing only \citet{arenou2023}. It is not in the DR3 lists of
+\citet{elbadry2024ns}, \citet{shahaf2023}, \citet{shahaf2024} or \citet{andrews2022};
+\citet{shahaf2023} dropped DR3 orbits with $P>1000$\,d.
+
+\paragraph{\textit{Gaia} epoch RVs.} The DR4 orbit is astrometric only, so the \SOnrv{} valid
+epoch RVs (errors 2.4--10.5\,\kms) are an independent check. With the astrometric orbit fixed,
+the fitted amplitude is $21.1\pm1.5$\,\kms{} against \SOkpred\,\kms{} predicted for a dark
+companion (ratio $\SOamp\pm\SOampErr$; $\chi^2=41.6$ for 37 degrees of freedom, against 270 for a
+constant velocity). With only the systemic velocity fitted, $\chi^2=41.8$ for 38 degrees of
+freedom ($p=0.31$), with residual signs random in time; the other ascending node gives
+$\chi^2=983$. Leaving out any one epoch gives 20.5--21.8\,\kms. A fake orbit would give no swing,
+a blend a smaller one and a luminous companion a larger one. DR4's own line-integral analysis
+\citep{bashi2026} of the same spectra gives $K=\SOliaK\pm\SOliaKerr$\,\kms, $P=\SOliaP$\,d: a
+different method on the same data.
+
+\paragraph{FEROS spectra.}\label{sec:feros} FEROS is the $R=48{,}000$ \'echelle spectrograph on
+the MPG/ESO 2.2-m telescope at La Silla \citep{kaufer1999}. The ESO archive holds four FEROS
+exposures of the star with its \textit{Gaia} identifier in the target name (2022-08-24 and
+2022-11-21, 1200\,s; 2023-05-08 and 2023-06-15, 1800\,s; programmes 0109.A-9001, 0110.A-9014 and
+0111.A-9003), and ESO pipeline 1-D spectra (barycentric, air wavelengths) for three of them (S/N
+26, 20 and 34.5); the November 2022 frame has none. These are El-Badry et al.'s observations.
+Our first archive sweep missed them because ESO lists FEROS frames at the telescope pointing,
+here 57--93\arcsec{} from the target, while it searched within 15\arcsec.
+
+\paragraph{Velocities.} Each spectrum is cut into 50\,\AA{} windows over 4400--6800\,\AA{}
+(omitting H$\beta$, Na\,D, the 6280\,\AA{} O$_2$ band and H$\alpha$), continuum-normalised and
+cross-correlated with a PHOENIX model \citep[$T_{\rm eff}=6400$\,K, $\log g=4.0$,
+{$[\mathrm{M/H}]=-0.5$};][]{husser2013} broadened to the FEROS resolution. The RV is the clipped mean
+over 31--32 windows, with the window scatter$/\sqrt{N}$ as its error (0.05--0.06\,\kms). The
+pipeline's barycentric correction was replaced with astropy's \citep{astropy2022}; they differ by
+$-0.07\pm0.06$\,\kms{} on average and by up to 0.17\,\kms. A night-to-night term of 0.15\,\kms{}
+is added, giving 0.16\,\kms{} per epoch.
+Zero-point controls, through the same pipeline: \FEstdN{} FEROS spectra of \FEstdStars{} F6--G8
+IAU/\textit{Gaia} RV standards \citep{soubiran2018} give measured minus catalogue
+$\FEstdMean\pm0.08$\,\kms{} (scatter \FEstdSd; $+0.29\pm0.04$, scatter 0.14, without the binary
+HD\,196885); \FEebN{} spectra of \FEebStars{} El-Badry et al. targets taken on the star's three
+nights give $\FEebMean\pm0.05$\,\kms{} against their published FEROS RVs (scatter \FEebSd; per
+night $-0.12$, $+0.02$, $-0.05$); and the telluric O$_2$ B and A bands, cross-correlated with a
+SkyCalc model \citep{noll2012}, sit at $+0.24$\,\kms{} on average with no trend against the
+barycentric correction. The FEROS epochs are thus consistent with each other to about
+$\pm0.15$\,\kms; the \textit{Gaia}--FEROS zero point is not known better than ${\sim}0.5$\,\kms,
+which is allowed for in absolute comparisons.
+
+\begin{table*}[t]
+\centering\small
+\caption{FEROS RVs of \SOid{} against predictions on \textit{Gaia}'s scale (median and 16th--84th
+percentiles; DR4 orbit with amplitude and systemic velocity fitted to \textit{Gaia}'s epoch RVs;
+DR3 orbit with its own values). $\sigma$: (measured $-$ median)$/$(RV error, half the prediction
+width and 0.5\,\kms{} for the zero point, added in quadrature). Generated from
+\texttt{gaia\_ns\_feros\_rvs.csv}.}
+\label{tab:feros}
+\input{generated/feros.tex}
+\end{table*}
+
+\paragraph{The orbit test.} Predictions draw the DR4 $P$, periastron time, $e$ and $\omega$ from
+their errors (independently; DR4's covariance is not used) and, per draw, fit and sample the
+amplitude and systemic velocity from \textit{Gaia}'s epoch RVs. The three FEROS RVs fall on the DR4
+curve (Table~\ref{tab:feros}, Fig.~\ref{fig:feros}); with a free FEROS$-$\textit{Gaia} offset they
+give $\chi^2=0.07$ for 2 degrees of freedom and an offset of $-0.52\pm0.55$\,\kms. The
+epoch-to-epoch changes, which need no zero point ($-14.39$, $-20.51$ and $-6.13\pm0.23$\,\kms),
+match the DR4 predictions to 0.0, 0.3 and $0.9\sigma$. The June 2023 spectrum lies 39 days before
+the DR4 periastron of 2023 July, on the steep part of the curve. DR3's own orbit misses the 2023
+epochs by 12 and $15\sigma$ and the May-to-June change by $14.7\sigma$ (it predicts
+$-1.1$\,\kms{} against the measured $-6.1$); DR3's orbit shape with amplitude and systemic
+velocity refitted to \textit{Gaia}'s DR4 epochs is rejected by those epochs ($\chi^2=240$ for 39
+points against 42 for the DR4 shape) and misses the FEROS points by 6--$8\sigma$. DR3's period,
+fitted to less than one orbit, is out of phase after two more cycles.
+
+\paragraph{Mass without the parallax.} With $P$, periastron time and $e$ from the DR4 astrometry,
+the inclination from the astrometry and DR4's $m_1$, and $K$, $\omega$, the systemic velocity and
+the FEROS offset fitted to the RVs, \textit{Gaia}'s RVs alone give $K=$ 19.6--21.2--22.9\,\kms{} and
+$m_2=$ 1.33--1.52--1.75\,$\msun$ (26\% of draws below $1.4\,\msun$); with the three FEROS RVs,
+$K=$ 20.6--21.4--22.1\,\kms{} and $m_2=$ 1.44--1.54--1.64\,$\msun$ (7\% below $1.4\,\msun$, none of
+2,000 below $1.2\,\msun$), consistent with the astrometric \SOmcat\,$\msun$. The fitted $\omega$
+(245--248--251$^\circ$) agrees with the astrometric $\omega+180^\circ$ ($243.8^\circ$). This uses
+neither the parallax nor $a_0$, but it assumes DR4's $m_1$, which with $K$ sets the remaining
+spread. (An earlier fit to \textit{Gaia}'s RVs, in Table~\ref{tab:cands}, gave
+\SOmrv\,$\msun$.)
+
+\paragraph{A second set of lines?} The mean cross-correlation function has a single peak at each
+epoch (FWHM 13.3--14.8\,\kms). Fits of the spectra as the primary plus a 4600\,K or 3800\,K
+PHOENIX star at offsets of $\pm150$\,\kms{} find no second star at a consistent velocity.
+Injected companions giving a fraction $r$ of the 5000--6800\,\AA{} light are recovered for
+$r\ge0.05$ at offsets of 30\,\kms{} or more (in June 2023 at every offset tried; for the cooler
+template in August 2022 only 83\% of the time at $r=0.08$). This rules out the $1.5\,\msun$ dark
+mass being a pair of normal stars, whose heavier member (${\ge}0.79\,\msun$) would give about 0.2
+of the light and in June 2023 would sit about 40\,\kms{} from the primary. It does not reach a
+single M dwarf (a $0.55\,\msun$ star gives ${\sim}0.015$ of the light), and a white dwarf or
+neutron star has no lines to find.
+
+\paragraph{Barium and yttrium.} A white-dwarf companion that was once an AGB star may have
+polluted the star with s-process elements (a ``barium dwarf''); a neutron star's progenitor would
+not. From equivalent widths of three Ba\,\textsc{ii}, four Y\,\textsc{ii} and twelve
+Fe\,\textsc{ii} lines we formed the indices $\log(\Sigma W_{\rm Ba}/\Sigma W_{\rm Fe\,II})$ and
+the same for Y, and fitted them as linear functions of $T_{\rm eff}$ and $[\mathrm{Fe/H}]$ for 17
+FEROS RV-standard dwarfs and subgiants with PASTEL parameters \citep{soubiran2016} (scatter 0.022
+and 0.026\,dex). The star's index excesses are $+0.05\pm0.03$\,dex (Ba, $1.7\sigma$) and
+$-0.02\pm0.04$\,dex (Y), with the three epochs consistent. Five stars listed as barium, Sr or CH
+stars, measured the same way, are enhanced in both indices by 3--$14\sigma$, so the test is
+sensitive; injection shows that a 23\% increase in the Ba\,\textsc{ii} equivalent widths would
+give $3.2\sigma$, and the 95\% upper limits on the index excesses are $+0.09$ (Ba) and $+0.05$\,dex
+(Y). These are index excesses, not $[\mathrm{Ba/Fe}]$, which was not derived. There is no sign of
+s-process pollution at the level of these controls. This does not favour a neutron star: most
+white-dwarf companions in wide orbits show no enhancement, and the outcome depends on the white
+dwarf's progenitor and the past orbit; it only removes one possible sign of a white dwarf.
+Lithium (Li\,\textsc{i} 6708\,\AA, $12\pm3$\,m\AA) does not separate anything here.
+
+\paragraph{\textit{Gaia} spectra and colours.} \textit{Gaia}'s own spectra are weaker tests: a
+differential Ce/Zr/Nd test on the DR4 mean RVS spectrum (S/N 42) against 30 twins did not recover
+known barium dwarfs and is insensitive, and the 39 RVS epoch spectra exclude only a companion
+giving 15--25\% of the RVS light. Against 67 photometric twins the 2MASS and WISE colours
+\citep{skrutskie2006,wright2010} show no excess (largest $z=+1.8$, in $G-W1$); the $3\sigma$ room in
+$K_s$ (10.4\% extra light) allows one M dwarf of up to about $0.52\,\msun$
+\citep[via the relation of][]{mann2019}, or two of up to $0.40\,\msun$, in an inner pair. GALEX
+\citep{martin2005} NUV $=16.08$ with no FUV detection excludes only a white dwarf hotter than
+about 25,000\,K. The star is not detected in ROSAT \citep{boller2016} or in NVSS, SUMSS, VLASS and
+RACS \citep{condon1998,mauch2003,lacy2020,mcconnell2020}, as expected for a quiescent neutron
+star or a cool white dwarf.
+
+\paragraph{Forecast.} The DR4 periastron passages fall in mid-January 2027, near solar
+conjunction, and about \FCnextPeri. On \textit{Gaia}'s scale the \textit{Gaia}+FEROS fit predicts
+$+18.7$ (17.3--20.2)\,\kms{} for 2027 March 15, $+15.0$ (14.1--15.9) for July 15 and $+12.1$
+(11.4--12.9) for November 1; \textit{Gaia}'s RVs alone give $+\FCmar$ (\FCmarLo--\FCmarHi)\,\kms{}
+on \FCmarDate{} (Fig.~\ref{fig:forecast}). On FEROS's scale subtract ${\sim}0.4$\,\kms. From La
+Silla the star is above $30^\circ$ altitude in darkness for \FCmarHours\,h on \FCmarDate, 3.3\,h by
+mid-April and 9--10\,h in July. A star without a companion would stay near the systemic velocity,
+$+3.6$\,\kms.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{generated/forecast.pdf}
+\caption{Predicted RV of \SOid{} on \textit{Gaia}'s scale. Black line and grey band: median and
+16th--84th percentiles from the DR4 orbit with amplitude and systemic velocity fitted to, and
+sampled from, \textit{Gaia}'s epoch RVs alone (\texttt{gaia\_ns\_rv\_forecast\_\SOid.csv}, a 15-day
+grid that does not resolve the periastron swing and ends in May 2030). Open squares: the
+\textit{Gaia}+FEROS fit at three dates, as quoted in the source write-up. Dashed: systemic
+velocity ($+3.6$\,\kms). Dotted: periastron passages. Hatched: no dark time with the star above
+$30^\circ$ at La Silla. For mid-March 2027 the prediction is $+18.7$ (17.3 to 20.2)\,\kms{} with
+FEROS and $+\FCmar$ (\FCmarLo{} to \FCmarHi)\,\kms{} from \textit{Gaia} alone, excluding any
+\textit{Gaia}--ground zero-point offset (about $-0.4$\,\kms{} for FEROS).}
+\label{fig:forecast}
+\end{figure*}
+
+\section{What the companion could be}\label{sec:nature}
+
+\begin{itemize}
+\item \textbf{A neutron star.} A $1.5\,\msun$ dark companion is a typical neutron-star mass, and
+$e=\SOe$ fits a neutron star with a birth kick better than a white dwarf, which would usually have
+circularised the orbit; this is the inference of \citet{elbadry2024ns}, not a measurement.
+\item \textbf{One massive white dwarf} ($\lesssim1.35\,\msun$). This needs the mass to be
+overestimated by about 13\%. With FEROS, 7\% of RV-only draws fall below $1.4\,\msun$. The
+visible star's mass is a further uncertainty: DR3's isochrone value, 1.08 rather than DR4's
+$0.95\,\msun$, would raise $m_2$ to ${\sim}1.67\,\msun$; a 15\% lighter $m_1$ would lower it to 1.48.
+\item \textbf{A close pair of white dwarfs}, nearly dark and up to ${\sim}2.5\,\msun$ \citep[a known
+contaminant of DR3 samples;][]{elbadry2026}. Not excluded.
+\item \textbf{A white dwarf plus a red dwarf} in an inner orbit: a 1.2--1.3\,$\msun$ white dwarf
+with a red dwarf of $0.3\,\msun$ or less adds ${\sim}1$\% of the optical light and about 3\% in
+$K_s$. The colours allow an M dwarf up to ${\sim}0.52\,\msun$ and the FEROS line search does not
+reach one, so this is open.
+\item \textbf{Excluded}: a pair of normal stars (AMRF step, and the FEROS line search), a hot white
+dwarf (FUV).
+\end{itemize}
+What would decide it: further RV epochs from mid-March 2027, testing the prediction, tightening
+$K$ and looking for short-period residuals from an inner pair; El-Badry et al.'s unpublished
+MagE and FEROS RVs, if any; metallicity from high-resolution spectra, which fixes $m_1$; and deep
+ultraviolet data, which test only a hot white dwarf.
+
+\section{Null result: black holes outside the DR4 table}\label{sec:bh}
+
+We took the 2,618 DR4 sources whose companion mass lower bound (\texttt{m2\_lower}) exceeds
+$3\,\msun$ and that are not in the black-hole table, and put them and the table's 126 rows (as
+controls) through four stages (Table~\ref{tab:funnel_bh}): a credible orbit (astrometric or SB1
+quality cuts, no unsuitable variability, no Roche-lobe overflow; \citealt{eggleton1983}); $m_2>3\,\msun$
+at its 16th percentile, with an $m_1$-free mass-function floor where $m_1$ cannot be trusted; a
+dark companion (a main-sequence star of mass $m_2$, or two of $m_2/2$, must not fit in the
+light; \citealt{pecaut2013}); and tests with data the orbit did not use (\textit{Gaia} epoch RVs,
+a joint astrometry + RV fit, survey RVs, \textit{Gaia} and ZTF light curves, \citealt{bellm2019}).
+All 33 catalogue survivors are SB1 orbits of faint, mostly A/F stars with $K=100$--340\,\kms{}
+from 12--27 noisy RV epochs, fits through noise that pass every catalogue test. A Keplerian
+period search on the epoch RVs, repeated on RVs shuffled among the dates, gives 32 of them
+false-alarm rates $\ge0.61$. Gaia BH1, BH2 and BH3 survive every stage; of 26 grade-1 rows of the
+DR4 table, 24 survive and none is removed by stage 4.
+
+\begin{table*}[t]
+\centering\small
+\caption{Black-hole search beyond the DR4 table: sources kept at each stage, for the start set and
+for the black-hole-table controls by DR4 grade (1 solid, 2 uncertain, 3 refuted or weak) and for
+Gaia BH1--3. Generated from \texttt{gaia\_bh\_beyond\_funnel.csv}.}
+\label{tab:funnel_bh}
+\input{generated/funnel_bh.tex}
+\end{table*}
+
+\paragraph{The one left.} DR4 \BHid{} ($G=\BHG$, $T_{\rm eff}\approx\BHteff$\,K) has an SB1
+orbit with $P=\BHP$\,d, $K=\BHK$\,\kms{} ($K/\sigma_K=\BHKsig$) from 31 epochs with a median error
+of 28\,\kms{} and a mass-function floor of \BHfloor\,$\msun$; 18 of 1,500 shuffles fit as well
+(false-alarm rate 1.2\%). Our thresholds (fail above 5\%, pass at or below 1\%) were set after
+seeing Gaia BH1's joint-fit rate of 4.6\%; at 1\% it would be rejected. The light curve and
+astrometry cannot test it. We regard it as most likely the 33rd spurious orbit; two
+medium-resolution spectra 3.7\,d apart at the predicted extremes would settle it. Figures of the
+epoch RVs are in \texttt{docs/img/gaia\_bh\_beyond\_rv.png}.
+
+\section{Limitations}\label{sec:limits}
+
+\begin{itemize}
+\item \textbf{No observations of our own.} The only RVs are \textit{Gaia}'s (two of the ten are
+bright enough), one LAMOST epoch, and our measurements of El-Badry et al.'s archival FEROS
+spectra. Nothing here distinguishes a neutron star from a cool massive white dwarf or a
+white-dwarf pair.
+\item \textbf{One dataset.} Apart from \SOid, the A and B candidates rest on DR4 astrometry alone;
+the refit cannot rule out a systematic error shared by all transits, and the control set has no
+refuted orbit with a long period and high significance.
+\item \textbf{FEROS analysis (unverified).} The \textit{Gaia}--FEROS zero point is assumed to be
+within $\pm0.5$\,\kms, not measured (the epoch differences do not depend on it); the 0.15\,\kms{}
+night-to-night term rests on one standard on two nights and the same-night comparison; the
+telluric $+0.24$\,\kms{} offset is attributed to the model's line positions, untested; the
+orbital elements are drawn independently, without DR4's covariance matrix, and the DR3
+predictions ignore the covariance of the Thiele--Innes constants; $m_1$ is assumed; the
+second-star limits assume PHOENIX spectra, and the conversion from light ratio to mass uses
+approximate main-sequence magnitudes; the s-process controls' classes come from SIMBAD spectral
+types, two of them (HD\,147513, HD\,150862) were chosen from memory of barium-dwarf lists, and
+none was checked against abundance papers; the star's $T_{\rm eff}$, $\log g$ and
+$[\mathrm{Fe/H}]$ are GSP-Spec values; El-Badry et al. may hold unpublished RVs of the star.
+\item \textbf{\textit{Gaia} spectra (unverified).} Zr/Nd line wavelengths came from a summary of
+the GSP-Spec line list; the M-dwarf magnitude--mass relation of \citet{mann2019} was entered from
+memory; the RVS resolution was assumed; GALAH abundances of the RVS controls were taken at face
+value; the meaning of DR4's neural-network flags was inferred.
+\item \textbf{Archives.} Our first ESO query missed the star's FEROS frames (pointing offsets); the
+fixed query, a 3\arcmin{} re-check of NOIRLab, Keck, MAST and the ESO observation log, and
+by-name searches found nothing for the other nine. The spectroscopic surveys GALAH DR4
+\citep{buder2025}, APOGEE DR17 \citep{abdurrouf2022}, SDSS DR19 \citep{sdss2025}, RAVE DR6
+\citep{steinmetz2020} and Gaia-ESO \citep{gilmore2022} have nothing for the standout within
+60\arcsec. Not checked: Gemini (login needed), AAT, SAAO,
+CFHT, Subaru, LAMOST time-domain data beyond VizieR. Non-detections mean ``not found in the
+queries made''.
+\item \textbf{Literature.} Prior art was checked against the lists named in
+Sect.~\ref{sec:intro}, SIMBAD, VizieR cones, recent arXiv listings and a web search per
+identifier, not NASA ADS full text; the El-Badry et al. listing was found only while writing.
+\item \textbf{Thresholds and masses.} The neutron-star cuts were loosened after seeing which known
+objects they removed, and the black-hole false-alarm thresholds were set after seeing BH1's value;
+the up-scatter estimate treats measured masses as true; $m_1$ values are DR4 isochrone masses.
+\item \textbf{Not checked.} TESS, ZTF and ASAS-SN light curves of the ten; per-source GALEX FUV
+limits; XMM slew exposure; refits beyond 10 of the 42 long-period sources; in the black-hole
+search, TESS, a WISE excess test, GALEX for 31 of 33 survivors and ZTF for 6 sources.
+\end{itemize}
+
+\section{Data and code availability}\label{sec:avail}
+\begingroup\raggedright\small
+Code, tables and write-ups: \url{https://github.com/Antimatter543/oddball-worlds} (website
+\url{https://antimatter543.github.io/oddball-worlds/}). This note was built from branch
+\texttt{ns-paper}, based on \texttt{main} at commit \texttt{\maincommit}. In
+\texttt{results/gaia\_bh/}: \texttt{gaia\_ns\_candidates.csv} (all \Nrows{} sources reaching the
+last catalogue step, with tier and reason), \texttt{gaia\_ns\_feros\_rvs.csv} (FEROS RVs with
+predictions, and the control spectra), \texttt{gaia\_ns\_feros\_sprocess.csv} (line strengths),
+\texttt{gaia\_ns\_archives.csv} and \texttt{gaia\_ns\_archive\_recheck.csv} (archive searches),
+\texttt{gaia\_ns\_rv\_forecast\_\SOid.csv}, \texttt{gaia\_bh\_beyond\_candidates.csv} and
+\texttt{gaia\_bh\_beyond\_funnel.csv}. Write-ups: \texttt{docs/spikes/gaia\_ns\_search.md},
+\texttt{docs/spikes/gaia\_bh\_beyond.md}. Code: \texttt{spikes/gaia\_bh/ns\_search/},
+\texttt{spikes/gaia\_bh/beyond/}; this note's tables and forecast figure are made by
+\texttt{paper/make\_tables.py} and \texttt{paper/make\_figures.py}, and its references checked by
+\texttt{paper/verify\_refs.py}. All input data are public and were accessed anonymously; no data
+are stored in the repository. Licences: this text and its tables CC-BY-4.0; code MIT.
+\par\endgroup
+
+\section*{Acknowledgements}
+\footnotesize
+We thank K.~El-Badry and collaborators, whose FEROS observations of \SOid{} and whose public data
+release \citep{elbadry2026data} made the velocity test in Sect.~\ref{sec:standout} possible.
+Based on observations collected at the European Southern Observatory under ESO programmes
+0109.A-9001(A) and 0111.A-9003(A) (the star, and same-night comparison stars) and 60.A-9700(A),
+072.A-9006(A), 078.D-0080(A), 0100.A-9022(A), 0108.A-9032(A), 0109.A-9004(A), 0109.A-9014(A),
+0110.A-9013(A), 0110.A-9015(A), 0110.A-9032(A), 0111.A-9013(A), 0111.A-9016(A), 112.265E.001,
+114.27SF.001 and 115.28KK.001 (control stars), and on data obtained from the ESO Science Archive
+Facility with DOI \url{https://doi.org/10.18727/archive/24}.
+
+This work has made use of data from the European Space Agency (ESA) mission {\it Gaia}
+(\url{https://www.cosmos.esa.int/gaia}), processed by the {\it Gaia} Data Processing and Analysis
+Consortium (DPAC, \url{https://www.cosmos.esa.int/web/gaia/dpac/consortium}). Funding for the DPAC
+has been provided by national institutions, in particular the institutions participating in the
+{\it Gaia} Multilateral Agreement. We cite the \textit{Gaia} mission and DR4 papers
+\citep{gaia2016,gaiadr4}. DR3 tables were read through the \textit{Gaia} TAP service of the
+Leibniz-Institut f\"ur Astrophysik Potsdam (AIP).
+
+This research has made use of the SIMBAD database, operated at CDS, Strasbourg, France
+\citep{wenger2000}, and of the VizieR catalogue access tool, CDS, Strasbourg, France (DOI:
+10.26093/cds/vizier); the original description of the VizieR service was published in
+\citet{ochsenbein2000}. We used the SIMBAD mirror at the Center for Astrophysics and the VizieR
+mirrors at the Center for Astrophysics and IDIA.
+
+This research is based on observations made with the Galaxy Evolution Explorer, obtained from the
+MAST data archive at the Space Telescope Science Institute, which is operated by the Association
+of Universities for Research in Astronomy, Inc., under NASA contract NAS5--26555.
+This research has made use of data and/or software provided by the High Energy Astrophysics
+Science Archive Research Center (HEASARC), which is a service of the Astrophysics Science Division
+at NASA/GSFC.
+This research has made use of the NASA/IPAC Infrared Science Archive, which is funded by the
+National Aeronautics and Space Administration and operated by the California Institute of
+Technology.
+This research has made use of the Keck Observatory Archive (KOA), which is operated by the W. M.
+Keck Observatory and the NASA Exoplanet Science Institute (NExScI), under contract with the
+National Aeronautics and Space Administration.
+We also queried the SDSS SkyServer, the GALAH DR4 release at Data Central and the NOIRLab Astro
+Data Archive; no data from them are used.
+
+This publication makes use of data products from the Two Micron All Sky Survey, which is a joint
+project of the University of Massachusetts and the Infrared Processing and Analysis
+Center/California Institute of Technology, funded by the National Aeronautics and Space
+Administration and the National Science Foundation.
+This publication makes use of data products from the Wide-field Infrared Survey Explorer, which is
+a joint project of the University of California, Los Angeles, and the Jet Propulsion
+Laboratory/California Institute of Technology, funded by the National Aeronautics and Space
+Administration.
+Guoshoujing Telescope (the Large Sky Area Multi-Object Fiber Spectroscopic Telescope LAMOST) is a
+National Major Scientific Project built by the Chinese Academy of Sciences. Funding for the project
+has been provided by the National Development and Reform Commission. LAMOST is operated and
+managed by the National Astronomical Observatories, Chinese Academy of Sciences \citep{cui2012}.
+ZTF \citep{bellm2019} is supported by the National Science Foundation and a collaboration including
+current partners Caltech, IPAC, the Oskar Klein Center at Stockholm University, the University of
+Maryland, the University of California at Berkeley, the University of Wisconsin at Milwaukee,
+University of Warwick, Ruhr University, Cornell University, Northwestern University and Drexel
+University. Operations are conducted by COO, IPAC, and UW.
+
+This work is based on data from eROSITA, the soft X-ray instrument aboard SRG, a joint
+Russian-German science mission supported by the Russian Space Agency (Roskosmos), in the interests
+of the Russian Academy of Sciences represented by its Space Research Institute (IKI), and the
+Deutsches Zentrum f\"ur Luft- und Raumfahrt (DLR). The SRG spacecraft was built by Lavochkin
+Association (NPOL) and its subcontractors, and is operated by NPOL with support from the Max Planck
+Institute for Extraterrestrial Physics (MPE). The development and construction of the eROSITA
+X-ray instrument was led by MPE, with contributions from the Dr. Karl Remeis Observatory Bamberg \&
+ECAP (FAU Erlangen-Nuernberg), the University of Hamburg Observatory, the Leibniz Institute for
+Astrophysics Potsdam (AIP), and the Institute for Astronomy and Astrophysics of the University of
+T\"ubingen, with the support of DLR and the Max Planck Society. The Argelander Institute for
+Astronomy of the University of Bonn and the Ludwig Maximilians Universit\"at Munich also
+participated in the science preparation for eROSITA \citep{merloni2024}.
+X-ray catalogues also used: ROSAT 2RXS \citep{boller2016}, Swift 2SXPS \citep{evans2020}, the
+XMM-Newton serendipitous source catalogue \citep{webb2020} and the Chandra Source Catalog
+\citep{evans2010}.
+
+This scientific work uses data obtained from Inyarrimanha Ilgari Bundara, the CSIRO Murchison
+Radio-astronomy Observatory. We acknowledge the Wajarri Yamaji People as the Traditional Owners and
+native title holders of the Observatory site. CSIRO's ASKAP radio telescope is part of the
+Australia Telescope National Facility (\url{https://ror.org/05qajvd42}). Operation of ASKAP is
+funded by the Australian Government with support from the National Collaborative Research
+Infrastructure Strategy. ASKAP uses the resources of the Pawsey Supercomputing Research Centre.
+Establishment of ASKAP, Inyarrimanha Ilgari Bundara, the CSIRO Murchison Radio-astronomy
+Observatory and the Pawsey Supercomputing Research Centre are initiatives of the Australian
+Government, with support from the Government of Western Australia and the Science and Industry
+Endowment Fund. Other radio catalogues: NVSS \citep{condon1998}, SUMSS \citep{mauch2003}, FIRST
+\citep{becker1995}, VLASS \citep{lacy2020} and LoTSS-DR2 \citep{shimwell2022}; the ATNF pulsar
+catalogue \citep{manchester2005}, the 4FGL-DR4 catalogue \citep{ballet2023} and SB9
+\citep{pourbaix2004}.
+
+\bibliographystyle{plainnat}
+\setlength{\bibsep}{1pt}
+\renewcommand{\bibfont}{\footnotesize}
+\bibliography{refs}
+
+\end{document}

@@ -1,0 +1,63 @@
+{
+  "title": "Archival FEROS velocities agree with the Gaia DR4 orbit of the 1.5 Msun dark-companion candidate Gaia DR4 6687541573416724608, with nine further candidates and a null black-hole search",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-04",
+  "description": "Gaia DR4 6687541573416724608 (G = 12.1, 354 pc) is a known compact-object candidate: El-Badry et al. (2026) list it, from its DR3 orbit, among their astrometrically selected candidates, with spectroscopy and the note \"RV follow-up incomplete\", but give no orbit or mass for it. Its DR4 astrometric orbit (P = 1267.2 d, e = 0.79) implies a dark companion of 1.51–1.58–1.66 M⊙ (16th–50th–84th percentiles). We test that orbit with data it did not use. The 39 Gaia epoch radial velocities (RVs) follow the predicted dark-companion curve (χ² = 41.8 for 38 degrees of freedom, only the systemic velocity fitted). RVs that we measured from the three reduced FEROS spectra in the ESO archive, taken in 2022–2023 by El-Badry et al.'s programmes, agree with the DR4 orbit to within 0.7σ and miss the DR3 orbit's predictions for the 2023 epochs by 12–15σ. Gaia and FEROS RVs together give, without the parallax, a companion mass of 1.44–1.54–1.64 M⊙ (7% of draws below 1.4 M⊙). The FEROS spectra show no second set of lines (a star giving more than about 5% of the light would have been seen at velocity offsets of 30 km/s or more) and no barium or yttrium enhancement, while stars listed as barium, Sr or CH stars, measured the same way, are recovered as enhanced. These results do not distinguish a neutron star from a massive white dwarf, a pair of white dwarfs, or a white dwarf with a faint red dwarf. On Gaia's velocity scale we predict +18.7 (17.3 to 20.2) km/s for mid-March 2027. Nine further DR4 candidates (median dark masses 1.56–2.27 M⊙) rest on DR4 astrometry alone; apart from one low-resolution LAMOST spectrum, we found no ground-based spectra of them. A search for black holes outside the DR4 black-hole table leaves one of 2,618 sources, most likely a spurious orbit. These are candidates, not discoveries.",
+  "creators": [
+    {
+      "name": "Fowdar, Yuvraj",
+      "affiliation": "Independent, Brisbane, Australia",
+      "orcid": "0009-0001-3638-2384"
+    }
+  ],
+  "keywords": [
+    "Gaia DR4",
+    "astrometric binaries",
+    "FEROS",
+    "radial velocities",
+    "neutron stars",
+    "white dwarfs",
+    "black holes",
+    "dark companions"
+  ],
+  "license": "cc-by-4.0",
+  "notes": "The PDF and tables are licensed CC-BY-4.0; the code in the linked repository is MIT-licensed. Candidates, not discoveries. The FEROS spectra analysed are archival ESO data from El-Badry et al.'s programmes (ESO Science Archive Facility, DOI 10.18727/archive/24). Analysis code and text were produced by AI coding agents (Anthropic's Claude), directed and reviewed by the author. The neutron-star funnel (Table 1) exists only in docs/spikes/gaia_ns_search.md and the PDF; there is no separate CSV for it.",
+  "language": "eng",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/Antimatter543/oddball-worlds",
+      "relation": "isSupplementedBy",
+      "resource_type": "software",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://antimatter543.github.io/oddball-worlds/",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.22002/0jxb3-ny611",
+      "relation": "references",
+      "resource_type": "dataset",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.18727/archive/24",
+      "relation": "references",
+      "resource_type": "dataset",
+      "scheme": "doi"
+    }
+  ],
+  "files": [
+    "paper/ns_candidates.pdf",
+    "results/gaia_bh/gaia_ns_candidates.csv",
+    "results/gaia_bh/gaia_ns_feros_rvs.csv",
+    "results/gaia_bh/gaia_ns_feros_sprocess.csv",
+    "results/gaia_bh/gaia_ns_archive_recheck.csv",
+    "results/gaia_bh/gaia_ns_rv_forecast_6687541573416724608.csv",
+    "results/gaia_bh/gaia_bh_beyond_candidates.csv",
+    "results/gaia_bh/gaia_bh_beyond_funnel.csv"
+  ],
+  "_comment": "Draft metadata for a manual Zenodo upload (not uploaded). 'files' lists the files to attach; it is not a Zenodo API field. Check every result file is tracked in the repo at the cited commit before upload."
+}
