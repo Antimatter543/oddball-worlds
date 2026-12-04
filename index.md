@@ -93,6 +93,18 @@ the curve the orbit predicts, with nothing adjusted except the star's average sp
 
 ![Speed measurements of 6687541573416724608 against the predicted curve](img/gaia_ns_rv_6687541573416724608.png)
 
+**A second, independent check (4 December 2026).** The European Southern Observatory archive holds
+spectra of this star taken in 2022 and 2023 by El-Badry and colleagues with the FEROS spectrograph. We
+measured the star's speed from three of them. All three land on the curve that Gaia's newer orbit
+predicts, to within the uncertainties, and they miss the curve from Gaia's previous release by a wide
+margin. Adding them narrows the companion's mass, from speeds alone, to 1.44 to 1.64 solar masses.
+
+![Speeds from the archive spectra (orange squares) on the curve predicted by Gaia's newer orbit](img/gaia_ns_feros_rv_6687541573416724608.png)
+
+The same spectra show one star's lines only, so the dark mass is not a hidden pair of normal stars. They
+also show normal barium, where a star polluted long ago by a companion that is now a white dwarf would
+often show extra. That does not settle it: not every white dwarf leaves that mark.
+
 What limits this:
 
 - **It is already a known candidate.** A 2026 paper by El-Badry and colleagues, following up candidates from

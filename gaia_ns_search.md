@@ -15,6 +15,14 @@
 >   sweep's ESO result for the other nine is being re-checked.
 > - What this write-up adds for that star is therefore limited to: the DR4 orbit, the test against Gaia's
 >   epoch radial velocities, and the velocity forecast.
+> - **Update, 4 Dec 2026 (night): there are four FEROS exposures, not three** (a 2023-05-08, 1800 s
+>   exposure was also missed), and ESO publishes reduced spectra of three of them. The sweep's ESO
+>   bug is fixed (FEROS frames are listed 1–2′ from their targets; the old search radius was 15″);
+>   the other nine still have none. Velocities measured from those spectra agree with the DR4 orbit
+>   and rule out the DR3 one; see
+>   [Ground-based FEROS spectra of the standout](#ground-based-feros-spectra-of-the-standout-4-dec-2026)
+>   at the end. That section also finds the forecast band below (+17.3 ± 0.3 km/s) about five
+>   times too narrow.
 
 
 Status: **first pass, one session, 2026-12-03.** A search of Gaia DR4's binary-star tables for
@@ -964,7 +972,8 @@ Footprints:
     - −21 km/s on 1 Dec 2026;
     - about −24 in late December;
     - through periastron in January;
-    - +17.3 ± 0.3 by mid-March 2027;
+    - +17.3 ± 0.3 by mid-March 2027 (**band too narrow**: the corrected Gaia-only value is
+      +17.4, 16.0–18.8; with the FEROS points +18.7, 17.3–20.2; see the FEROS section);
     - then a slow decline of 0.4–0.8 km/s a month (+14.4 in mid-July, +11 by December 2027).
   - Dark hours with the star above 30° altitude at La Silla:
     - early November: 2.7 h;
@@ -1063,7 +1072,9 @@ None of these exists yet:
   target, so treat it as unknown, not empty.
 - **ESO archive TAP**: ADQL `CONTAINS` on `dbo.raw` fails with HTTP 400, because some rows
   carry declinations outside ±90°. Box queries plus exact separations were used instead; they
-  are slow, about 80 s per target, but complete.
+  are slow, about 80 s per target. **They were not complete**: the radii (15″ raw, 5″ Phase 3)
+  were far smaller than the 1–2′ by which ESO's FEROS coordinates miss their targets. Fixed on
+  4 Dec; see the FEROS section at the end.
 - **CDS Strasbourg** (SIMBAD and VizieR) was down. The SIMBAD mirror at Harvard and the VizieR
   mirrors at IDIA and CfA were used, and may lag CDS.
 - **VizieR mirrors** cut off four all-catalogue answers with no error. They were completed as
@@ -1302,6 +1313,365 @@ does not rule out a 1.2–1.3 Msun white dwarf with a ≤ 0.3 Msun red dwarf, wh
   - A two-dimensional cross-correlation (TODCOR).
 
 
+## Ground-based FEROS spectra of the standout, 4 Dec 2026
+
+The question: the ESO archive turned out to hold FEROS spectra of 6687541573416724608 (see the
+correction at the top). Do they agree with the DR4 orbit, and what do they say about the
+companion? FEROS is the high-resolution (R = 48,000) échelle spectrograph on the MPG/ESO 2.2 m
+telescope at La Silla. El-Badry et al. took these spectra and presumably have their own
+velocities. Nothing here is new information about the star's existence or candidacy, only an
+independent test of the DR4 orbit with public data.
+
+Code: `feros_rv.py` (stages `fetch`, `rv`, `orbit`, `figure`), `feros_lines.py` (pure helpers,
+tests in `test_feros_lines.py`), `feros_companion.py` (`sb2`, `sprocess`), `archive_recheck.py`,
+and the fixed ESO check in `archive_sweep.py`. Tables: `results/gaia_bh/gaia_ns_feros_rvs.csv`
+(the star's epochs with predictions, then every control spectrum with its catalogue RV),
+`results/gaia_bh/gaia_ns_archive_recheck.csv`. Downloads: `<data>/gaia_dr4/ns_search/feros/`
+(about 120 MB: 34 ESO 1-D spectra, PHOENIX templates, a SkyCalc telluric model), and
+El-Badry et al.'s data release tables under `<data>/gaia_dr4/ns_search/lit/elbadry2026/`.
+
+**Short answer.**
+- **The FEROS velocities agree with the DR4 orbit and rule out the DR3 orbit.** The three
+  reduced spectra (Aug 2022, May 2023, Jun 2023) fall on DR4's predicted curve: residuals
+  −0.57, −0.57 and −0.10 km/s, or −0.7σ, −0.4σ and −0.1σ with a ±0.5 km/s allowance for the
+  Gaia–FEROS zero point. The epoch-to-epoch changes, which need no zero point, match to 0.0σ,
+  0.3σ and 0.9σ. DR3's orbit (P = 1125 d) misses the 2023 points by 12–15σ.
+- **The FEROS points tighten the mass without using the parallax.** Fitting Gaia's 39 epoch
+  RVs plus the three FEROS RVs, with P, e and periastron time from the DR4 astrometry, gives
+  K = 21.4 (20.6–22.1) km/s and a dark-companion mass of 1.44–1.54–1.64 Msun (7% of draws below
+  1.4). Gaia's RVs alone give 1.33–1.52–1.75 (26% below 1.4). The astrometric mass is
+  1.51–1.58–1.66.
+- **No second set of lines.** Any second star giving more than ~5% of the light (V band) at a
+  velocity offset ≥ 30 km/s would have been seen. That rules out the 1.5 Msun dark mass being
+  a pair of normal stars (it would give ~20%).
+- **No barium-star signature.** Barium and yttrium lines match normal dwarfs (Ba +0.05 ± 0.03
+  dex, Y −0.02 ± 0.04 dex), while all five barium-dwarf controls come out enhanced by 3–14σ.
+  This says nothing for or against a neutron star; it only removes one possible sign of a white
+  dwarf.
+
+### 1. The archive sweep's ESO bug, and what changed
+
+- **The bug.** ESO lists FEROS frames at the telescope's coordinates, not the target's. For this
+  star they sit 57–93″ away (the target's own position is in the header as `ESO TEL TARG
+  ALPHA/DELTA`, which matches Gaia to 0.1″). The sweep searched 15″ for raw frames and 5″ for
+  reduced (Phase 3) products, so it could never find a FEROS spectrum. Its positive control was
+  HD 10180, a HARPS star, whose coordinates are accurate, so the control passed.
+- **How general it is** (`archive_recheck.eso_offsets`, Phase 3 products of 2020–23 whose target
+  name is a 2MASS designation, which encodes the true position, so the offset can be measured):
+
+  | spectrograph | products | median | 99th percentile | max | share > 15″ |
+  |---|---:|---:|---:|---:|---:|
+  | FEROS | 41 | 82″ | 104″ | 107″ | 100% |
+  | HARPS | 4 | 9″ | 31″ | 32″ | 25% |
+  | UVES | 293 | 2.2″ | 13.8″ | 22″ | 0.7% |
+  | ESPRESSO | 19 | 2.5″ | 10.9″ | 12″ | 0% |
+  | X-shooter | 576 | 2.0″ | 5.8″ | 8.5″ | 0% |
+
+  So the old radii missed every FEROS spectrum, probably some HARPS ones (only four could be
+  checked), and about one UVES product in eight at the 5″ Phase 3 radius
+  (`outputs/gaia_bh/ns_search/eso_coordinate_offsets.json`).
+- **The fix** (`archive_sweep.check_eso`): a 3′ box on both `dbo.raw` and `ivoa.ObsCore` with exact
+  separations, plus a search for the Gaia id inside the object name (`object` / `target_name`
+  LIKE '%id%'). A spectrum is "found" if the name holds the id or it lies within 15″; one 15″–3′
+  away under another name is reported as "possible". New positive controls: the star itself
+  (4 FEROS frames by position, max 101″; 4 by name; 3 Phase 3 products by name) and three
+  rejected tier-D rows of `gaia_ns_candidates.csv` that El-Badry et al. observed with FEROS:
+  4637171465304969216 (10 frames, max 83″), 5580526947012630912 (9, max 106″) and
+  4524807699152454144 (5, max 86″). All pass. Regression tests:
+  `test_archive_sweep.py::test_eso_regression_*` use the star's four real frame positions.
+- **What changed** in `results/gaia_bh/gaia_ns_archives.csv`: only the ESO rows. 6687541573416724608
+  went from "not found" to "found": raw FEROS frames 2022-08-24 (1200 s), 2022-11-21 (1200 s),
+  2023-05-08 (1800 s) and 2023-06-15 (1800 s); reduced products for three of them
+  (`ADP.2022-09-06T07:20:56.795`, S/N 26; `ADP.2023-06-07T03:38:24.162`, S/N 20, which is the
+  May 2023 exposure; `ADP.2023-07-07T04:22:00.542`, S/N 34.5). The 2022-11-21 frame has no
+  reduced product. The other nine stay "not found": no spectrum within 3′ or with the Gaia id
+  in its name (5256040690352632064 has only imaging nearby). Every other row is unchanged.
+- **Other archives** (`archive_recheck.py`, `results/gaia_bh/gaia_ns_archive_recheck.csv`). The
+  question was whether any other "nothing found" relied on a small radius around coordinates
+  that might be pointings. Each was re-queried at 3′ (and by Gaia id where the archive has a
+  target-name field). Nothing changed:
+  - NOIRLab Astro Data Archive (CTIO/SOAR/Kitt Peak, including CHIRON; not searched before),
+    3′ box: nothing for any of the ten. Control: τ Ceti returns 4629 files within 60″, 720 of
+    them CHIRON.
+  - Keck KOA, 3′ cone over 10 instrument tables, plus the Gaia id in the target name for the
+    standout: nothing. Two targets (Dec −62°, −74°) are out of Keck's reach.
+  - MAST, 3′ cone plus Gaia id in the target name: no pointed spectra for any of the ten.
+  - The ESO observation log copy at VizieR (B/eso), 3′, an independent path to the ESO
+    holdings: it finds the standout's four FEROS frames at 57–93″ (a positive control). For
+    5256040690352632064 it lists VIRCAM imaging at 165–180″; for the rest, nothing.
+  - The standout in the catalogue surveys at 60″ instead of the sweep's 3–5″ (GALAH DR4, APOGEE
+    DR17, SDSS DR19, RAVE DR6, Gaia-ESO DR5.1): nothing.
+- **A second error found on the way: the forecast band was too narrow.** `rv_forecast` drew the
+  orbital elements but refitted Gaia's systemic velocity and amplitude without their errors. The
+  amplitude alone is uncertain by ~7% (21.1 ± 1.4 km/s), so far from Gaia's epochs the band was
+  several times too narrow. The "+17.3 ± 0.3 km/s by mid-March 2027" in the Archive sweep section
+  should read +17.4 (16.0–18.8) from Gaia alone, or +18.7 (17.3–20.2) on Gaia's scale once the
+  FEROS points are included (section 4). `rv_forecast` now samples both from their covariance by
+  default, and `gaia_ns_rv_forecast_6687541573416724608.csv` was regenerated.
+
+### 2. What El-Badry et al. 2026 say about this star
+
+- The star appears once, in the appendix table of astrometrically selected candidates
+  (`astrometric_candidate_table.tex`): DR3 P = 1125.071 d, e = 0.781, astrometric mass-ratio
+  function 0.868, M1 = 1.128, minimum dark M2 = 1.886 Msun, significance 20.1, G = 12.07,
+  E(B−V) = 0.029, spectroscopy "MagE, FEROS", note "RV follow-up incomplete". Its id is not
+  underlined, i.e. it is not one of the systems with many-epoch follow-up analysed in the paper.
+- How the 76 astrometric candidates were sorted (their Sect. 2.1): 70 were characterised; 16 were
+  shown spurious by RVs before a full orbit, one was a secure eclipsing binary (a triple) and one
+  a possible one, and 51 got many-epoch orbits. "RV follow-up incomplete" appears only for this
+  star; with the five "No RV follow-up" entries it makes up the six not characterised. The paper
+  gives no orbit, K or mass for it. (The 227 in the abstract is these 76 plus 151 SB1
+  candidates.)
+- **Their RVs were found, but contain nothing for this star.** The arXiv source has only an
+  8-row preview, but the arXiv comments point to a CaltechDATA release (doi
+  10.22002/0jxb3-ny611, 3.2 GB zip). Table 1 there (`table1_radial_velocities.csv`, read by HTTP
+  range requests without downloading the spectra) has 1292 RVs (815 TRES, 477 FEROS) for 75
+  sources. 6687541573416724608 is in none of its rows, has no spectra folder in the zip, and is
+  listed in their table 7 with `in_rv_followup_sample = False`. They say MagE RVs were used only
+  to reject spurious solutions and are not published (their Sect. 3.3).
+- Their method, for comparison: FEROS spectra reduced with CERES, RVs by cross-correlation with
+  BOSZ/Kurucz templates over 15 orders (450–670 nm), on FEROS's native zero point; median
+  FEROS − TRES offset −0.12 km/s.
+- Their FEROS RVs of other stars on the same nights are used below as a zero-point check.
+
+### 3. Velocities from the FEROS spectra
+
+**What the files are** (read from the headers, not assumed): 1-D merged spectra from the ESO
+FEROS pipeline (`PROCSOFT = FERN_DRS_1.0`), 3527–9216 Å, `SPECSYS = BARYCENT` (barycentric
+frame), wavelength UCD `em.wl;obs.atmos` (air wavelengths), no error spectrum. The pipeline's
+barycentric correction is in `ESO DRS BARYCORR`; mid-exposure time in `TMID`.
+
+**Method.** Each spectrum is cut into 50 Å windows from 4400 to 6800 Å (dropping windows over Hβ,
+Na D, the 6280 Å O2 band and Hα), continuum-normalised, and cross-correlated with a PHOENIX
+model spectrum (Teff 6400 K, log g 4.0, [M/H] −0.5, close to GSP-Spec's 6408 / 4.0 / −0.45;
+vacuum wavelengths converted to air; broadened to R = 48,000). The velocity is the clipped mean
+over 31–32 windows and its error the window-to-window scatter / √N. The pipeline's barycentric
+correction is then swapped for astropy's (La Silla, mid-exposure, the header's target
+coordinates): they differ by −0.07 ± 0.06 km/s on average and by up to 0.17 km/s, the known
+imperfection of the FEROS pipeline's correction.
+
+| date (UT mid) | MJD | S/N | RV (km/s) | error from windows | total error | O2 lines, topocentric (km/s) |
+|---|---|---:|---:|---:|---:|---:|
+| 2022-08-24 05:02 | 59815.210 | 26 | −1.36 | 0.06 | 0.16 | +0.46 ± 0.14 |
+| 2023-05-08 07:06 | 60072.296 | 20 | −15.75 | 0.06 | 0.16 | −0.08 ± 0.19 |
+| 2023-06-15 07:43 | 60110.322 | 34.5 | −21.87 | 0.05 | 0.16 | +0.11 ± 0.19 |
+
+The total error adds 0.15 km/s per epoch for the night-to-night zero point (below).
+
+**Zero-point controls** (all run through the identical pipeline):
+- **IAU / Gaia RV standards** (Soubiran et al. 2018, J/A+A/616/A7): 14 FEROS spectra of 12 F6–G8
+  dwarfs and subgiants from 2022–23, six of them metal-poor (catalogue [Fe/H] tags −0.5 to
+  −1.6), matched within 150″ because of the coordinate offset above. Measured minus catalogue:
+  mean +0.19 ± 0.08 km/s, scatter 0.30. One star, HD 196885 (a binary with a stellar companion),
+  is off by −0.45 in both its spectra; without it the offset is +0.29 ± 0.04, scatter 0.14. So my
+  velocities read 0.2–0.3 km/s high on the IAU scale, with ~0.15–0.3 km/s star-to-star (template
+  mismatch). HD 22484, observed 4 nights apart at S/N 300, gives 28.27 and 28.08: a 0.19 km/s
+  night-to-night shift, about 4× the window error. That is the basis of the 0.15 km/s per-epoch
+  allowance.
+- **Same-night check against El-Badry et al.'s published FEROS RVs**: 17 ESO reduced spectra of 12
+  of their targets taken on the star's three nights. Mine minus theirs: −0.05 ± 0.05 km/s overall
+  (scatter 0.21, fully explained by the two sets of quoted errors). Per night: −0.12 ± 0.08
+  (24 Aug 2022), +0.02 ± 0.11 (8 May 2023), −0.05 ± 0.06 (15 Jun 2023). Their RVs come from a
+  different reduction (CERES, which uses the simultaneous ThAr fibre) and different templates,
+  so on the star's own nights the ESO-product velocities have no night offset above ~0.1 km/s.
+- **Telluric lines.** The O2 B (6867–6921 Å) and A (7594–7675 Å) bands, cross-correlated with an
+  ESO SkyCalc transmission model (La Silla, air wavelengths), should sit at zero velocity in the
+  telescope's frame once the pipeline's correction is undone. Over all 34 spectra they sit at
+  +0.24 km/s on average (scatter 0.30, typical error 0.14), with no trend against the barycentric
+  correction (slope 0.001 over corrections from −30 to +28 km/s). So the correction was applied
+  with the right sign and size. The common +0.24 is at the level of the model's line positions
+  (the model does not include pressure shifts of the O2 lines, ~0.1–0.2 km/s) and the red-end
+  wavelength calibration; it is not used to correct anything.
+- **Zero point achieved**: ±0.15 km/s per epoch relative to other FEROS epochs (what the epoch
+  differences use), and about ±0.3 km/s absolute on the IAU scale. The Gaia DR4 epoch scale
+  relative to either is not known better than ~0.5 km/s, so absolute comparisons carry a ±0.5
+  km/s term.
+
+### 4. The orbit test
+
+Predictions use the existing forecast code (`archive_sweep.rv_forecast`, 2000 draws): the DR4
+astrometric P, periastron time, e and ω are drawn from their errors (independently; the
+covariance is not used), and for each draw the systemic velocity and amplitude are fitted to
+Gaia's 39 epoch RVs and sampled from that fit's errors. The predictions are on Gaia's velocity
+scale. The DR4 orbit puts periastron on 2023-07-24 (JD 2460149.5 ± ~2.5), so the June 2023
+spectrum is 39 days before it, on the steep part of the curve.
+
+| epoch | measured | DR4 predicted (16–50–84%) | measured − predicted | σ (with ±0.5 zero point) | DR3 own orbit predicted | σ |
+|---|---:|---:|---:|---:|---:|---:|
+| 2022-08-24 | −1.36 ± 0.16 | −1.44 / −0.79 / −0.17 | −0.57 | −0.7 | −24.3 / −14.8 / −3.1 | +1.3 |
+| 2023-05-08 | −15.75 ± 0.16 | −16.42 / −15.18 / −13.94 | −0.57 | −0.4 | 11.7 / 14.1 / 16.4 | −12.3 |
+| 2023-06-15 | −21.87 ± 0.16 | −23.48 / −21.77 / −20.13 | −0.10 | −0.1 | 10.8 / 13.0 / 15.3 | −15.0 |
+
+Epoch differences (zero-point free):
+
+| pair | measured | DR4 predicted (16–50–84%) | σ | DR3 own orbit | σ |
+|---|---:|---:|---:|---:|---:|
+| May 2023 − Aug 2022 | −14.39 ± 0.23 | −15.41 / −14.34 / −13.35 | 0.0 | +29.8 | −3.8 |
+| Jun 2023 − Aug 2022 | −20.51 ± 0.23 | −22.53 / −20.96 / −19.46 | +0.3 | +28.7 | −4.4 |
+| Jun 2023 − May 2023 | −6.13 ± 0.23 | −7.13 / −6.60 / −6.09 | +0.9 | −1.1 | −14.7 |
+
+- **DR4**: with a free FEROS − Gaia offset the three points give χ² = 0.07 for 2 degrees of freedom;
+  the offset is −0.52 ± 0.55 km/s, consistent with zero. The FEROS points do not contradict the
+  orbit; the uncertainty of the test is dominated by the prediction (Gaia's amplitude), not by
+  FEROS.
+- **DR3**, two ways. (a) DR3's own curve (its systemic velocity 3.2 ± 1.1 km/s, K = 23.3 km/s and
+  ω = 242° from the Thiele–Innes C, H; periastron 2022-10-19): misses the 2023 points by 12σ and
+  15σ, and the May-to-June change by 15σ (it predicts −1.1 km/s, a flat part of its curve; FEROS
+  shows −6.1). (b) DR3's shape with the systemic velocity and amplitude refitted to Gaia's DR4
+  epochs: the DR4 epochs themselves reject it (χ² 240 for 39 points, against 42 for the DR4 shape
+  and 270 for a constant), and the FEROS points miss it by 6–8σ. The data prefer the DR4 orbit
+  without ambiguity. DR3's period was fitted to less than one orbit; its orbit is simply out of
+  phase after two more cycles.
+- **Mass from the velocities** (`feros_rv.mass_fit`, reusing `rv_standout.rv_basis` and
+  `spectroscopic_m2`): P, periastron time and e drawn from the DR4 astrometric orbit; systemic
+  velocity, a FEROS − Gaia offset, K and ω fitted linearly and sampled from their errors;
+  inclination from the astrometry and m1 from DR4 (0.95, 0.88–1.04). This uses neither the
+  parallax nor the astrometric semi-major axis.
+
+  | data | K (km/s) | ω (°) | m2, dark (Msun) | P(m2 < 1.4) |
+  |---|---:|---:|---:|---:|
+  | Gaia's 39 epochs | 19.6–21.2–22.9 | 236–245–254 | 1.33–1.52–1.75 | 26% |
+  | Gaia + 3 FEROS | 20.6–21.4–22.1 | 245–248–251 | 1.44–1.54–1.64 | 7% |
+
+  The FEROS points halve the K uncertainty, because they sample the steep pre-periastron part of
+  the curve that Gaia's sparse epochs cover poorly. ω agrees with the astrometric ω + 180°
+  (243.8°). The mass agrees with the astrometric 1.51–1.58–1.66. None of the 2000 draws falls
+  below 1.2 Msun. The remaining spread comes from K and m1 together; m1 is DR4's isochrone value
+  and is assumed, not measured here. The fitted FEROS − Gaia offset is −0.44 (−1.04 to +0.22)
+  km/s.
+- **Next epoch.** On Gaia's scale the Gaia + FEROS fit predicts +18.7 (17.3–20.2) km/s on
+  2027-03-15, +15.0 (14.1–15.9) on 2027-07-15 and +12.1 (11.4–12.9) on 2027-11-01; on FEROS's
+  scale subtract ~0.4.
+
+![FEROS RVs against the DR4 orbit](img/gaia_ns_feros_rv_6687541573416724608.png)
+
+### 5. A second set of lines?
+
+`feros_companion.py sb2`, figure [`gaia_ns_feros_sb2_6687541573416724608.png`](img/gaia_ns_feros_sb2_6687541573416724608.png).
+
+- **CCF shape.** The mean cross-correlation function (4400–6800 Å, 6400 K template) has one peak
+  at each epoch, FWHM 14.8, 13.9 and 13.3 km/s (the 2022 file is sampled at 0.06 Å, the 2023
+  files at 0.03 Å, and has the lowest S/N). Outside ±3 widths the largest bump is 0.016–0.024 of
+  CCF height 0.41–0.50, i.e. 2–2.5× the CCF's own ripple; none repeats at a consistent velocity.
+- **Two-template fit.** At each epoch the line depths are fitted as the primary (6400 K at its
+  measured velocity) plus a second star (PHOENIX 4600 K or 3800 K, [M/H] −0.5) at offset dv,
+  with the light ratio free, for dv from −150 to +150 km/s. The best second star (outside
+  |dv| < 10 km/s, where it would blend with the primary) lands at +90 / −74, +10 / +10 and
+  +10 / −30 km/s (4600 K / 3800 K) at the three epochs, with fitted light ratios 0.04–0.09. The
+  velocities do not follow any orbit and most sit at the edge of the excluded zone, where
+  template mismatch in the primary's own lines dominates. No second set of lines is detected.
+- **Sensitivity by injection.** A 4600 K or 3800 K spectrum added to the real spectrum at light
+  ratio r (5000–6800 Å, roughly V band) and dv = ±15, 30, 60, 120 km/s counts as found when the
+  scan's highest peak lands within 3 km/s of dv and beats the real spectrum's highest peak.
+  - June 2023 (S/N 34.5): every injection with r ≥ 0.05 is found, for both templates; at r = 0.03,
+    half.
+  - May 2023 (S/N 20): r ≥ 0.05 found at every |dv| ≥ 30 km/s, r = 0.08 at every dv tried.
+  - Aug 2022 (S/N 26): 4600 K at r ≥ 0.05 for |dv| ≥ 30 (0.08 at every dv); 3800 K only 83% at
+    0.08.
+- **What this rules out.** The dark mass, 1.5 Msun, cannot be a hidden pair of normal stars: its
+  heavier member would be ≥ 0.79 Msun, a K dwarf with V-band light about 0.2 of the primary's
+  (M_V ≈ 6.2 against ≈ 4.4; approximate main-sequence values, assumed). In June 2023 the outer
+  orbit alone puts such a pair's centre of mass about (v1 − γ)(1 + m1/m2) ≈ −25 × 1.6 ≈ 40 km/s
+  from the primary, before any inner-orbit motion; at a 0.05 limit it would have been seen.
+  The test does not reach a single M dwarf (0.55 Msun at 3800 K is ~0.015 of the light), and a
+  white dwarf or neutron star has no lines to find.
+
+### 6. Barium and other s-process lines
+
+**Why look.** If the companion is a white dwarf, the star may once have received material from
+it when it was an AGB giant, and such stars ("barium dwarfs") show strong lines of the elements
+made by slow neutron capture: barium, strontium and yttrium. A neutron star's progenitor
+would not leave s-process material behind. An enhancement would therefore favour a white dwarf; normal lines say
+nothing either way, because many white-dwarf companions never transferred mass.
+
+**Method** (`feros_companion.py sprocess`; table `results/gaia_bh/gaia_ns_feros_sprocess.csv`,
+figure below). Measured differentially, in the same way and from the same kind of ESO FEROS
+reduced spectra for every star:
+- Equivalent widths (EW, the area a line removes from the continuum) of Ba II 5853, 6141, 6496,
+  Y II 4883, 4900, 5087, 5200, Li I 6708, and 12 Fe II lines present in every spectrum. Each
+  spectrum is first shifted to rest by its own cross-correlation velocity. The continuum around
+  each line is a straight line fitted to the pixels that two PHOENIX models (5800 and 6400 K)
+  agree are line-free. A first version used an upper-envelope continuum, which rose with the
+  noise and made the low-S/N star's lines look stronger; it was replaced.
+- Two indices: log of (sum of the Ba II EWs) / (sum of the Fe II EWs), and the same for Y II.
+  Ba II and Fe II are both ionised, so the ratio changes little with surface gravity.
+  Ba II 4554 (saturated, blended) and Sr II 4215 (outside the models' wavelength range, and
+  in the noisy blue end of the spectra) were not used.
+- Normal stars: 19 F6–G8 dwarfs and subgiants from the IAU/Gaia RV-standard list with FEROS
+  spectra of S/N 110–310 (the 12 above plus 7 F6–F9 dwarfs added so that the comparison covers
+  the star's 6400 K). 17 have PASTEL parameters (Teff 5670–6430 K) and are used in the fit. Teff and [Fe/H] from PASTEL (B/pastel). The index is
+  fitted as a straight line in Teff and [Fe/H]; the scatter about it (0.022 dex for Ba, 0.026
+  for Y after dropping one star with a bad pixel in Y II 4900) is the yardstick.
+- The star: Teff 6408, log g 4.0, [Fe/H] −0.45 (Gaia DR3 GSP-Spec, assumed). Its index is the
+  error-weighted mean of the three epochs.
+- Positive controls: stars listed as barium, Sr or CH stars (HD 147513 and HD 150862 from
+  memory of barium-dwarf lists; SIMBAD gives plain G5V and "F7V+A(pSr)") that have ESO archive
+  spectra: HD 2454 (F5V Sr), HD 147513, HD 150862, HD 89948 ("G2III Ba1"), HD 123585
+  ("G0III Ba3 CH"), HD 127392 ("G2III Ba4"), HD 22589 and HD 87080. PASTEL gives log g 3.9–4.5
+  for the first six, so all are dwarfs or near-dwarfs despite some "III" labels. HD 127392's
+  only public FEROS spectrum has S/N 8, so it is shown but not counted; HD 22589 and HD 87080
+  have no PASTEL [Fe/H]. Three further candidates (HD 106191, HD 127392's better spectrum,
+  HD 4395) are still proprietary (HTTP 401).
+
+**Result.**
+
+| star | Ba index excess (dex) | σ | Y index excess (dex) | σ |
+|---|---:|---:|---:|---:|
+| 6687541573416724608 | +0.05 ± 0.03 | 1.7 | −0.02 ± 0.04 | −0.4 |
+| HD 147513 (G5V) | +0.09 | 3.9 | +0.09 | 3.2 |
+| HD 2454 (F5V Sr) | +0.13 | 6.0 | +0.18 | 7.0 |
+| HD 150862 (F7V) | +0.18 | 7.9 | +0.30 | 11.2 |
+| HD 89948 | +0.25 | 11.0 | +0.28 | 10.5 |
+| HD 123585 | +0.33 | 14.3 | +0.35 | 13.2 |
+
+- **The controls work.** All five countable controls, all dwarfs by PASTEL log g, come out
+  enhanced in both Ba and Y, by 3–14σ. The test is not insensitive.
+- **The star is normal.** Ba sits 1.7σ above the normal-star trend and Y 0.4σ below it. The
+  three epochs agree with each other (χ² 0.03 and 0.11 for 2 degrees of freedom, so the
+  per-epoch errors are, if anything, too large). Moving the assumed Teff by ±150 K moves the
+  Ba excess by ∓0.015 dex.
+- **Sensitivity by injection.** Extra absorption added to the three Ba II lines in each epoch
+  spectrum and measured back: a 23% increase in Ba II EW raises the index by 0.089 dex, 3.2σ.
+  So an enhancement that strengthens the Ba II lines by more than about 20–25% would have been
+  seen. Upper limits on the index excess (95%, one-sided): Ba < +0.09 dex, Y < +0.05 dex.
+  HD 147513, the mildest control, sits at the Ba limit and above the Y limit (2.6σ); the other
+  four are excluded. Converting index excess into an abundance ([Ba/Fe]) needs a curve of growth
+  and was not done; these strong lines respond less than one-for-one, so the abundance limit is
+  looser than the index limit.
+- **Lithium.** Li I 6708: 12 ± 3 mÅ (the epochs give 10, 22, 9). The normal F dwarfs range from
+  undetected to 74 mÅ, so lithium does not separate anything here.
+- **What it means.** No sign of s-process pollution at the level of known barium dwarfs. This
+  does not favour a neutron star: most white-dwarf companions in wide orbits show no
+  enhancement, and the outcome depends on the white dwarf's progenitor mass and the past orbit.
+
+![s-process indices](img/gaia_ns_feros_sprocess_6687541573416724608.png)
+
+### What is unverified (this section)
+
+- **The zero point between Gaia and FEROS** is assumed to be within ±0.5 km/s, not measured. The
+  fitted offset (−0.5 ± 0.6 km/s) is consistent with that, and the epoch differences, which
+  carry the strongest test, do not depend on it.
+- **The FEROS night-to-night term of 0.15 km/s** rests on one standard observed on two nights and
+  on the same-night comparison with El-Badry et al.; it is not a long-term stability measurement.
+- **Telluric O2 offset.** The O2 lines sit +0.24 km/s off zero on average. That is attributed to
+  the SkyCalc line positions, not tested.
+- **The orbital elements** are drawn independently from their quoted errors; DR4's covariance
+  matrix was not used. The DR3 predictions use the Thiele–Innes C and H for K and ω and ignore
+  their covariance with the other elements.
+- **m1** (0.95 Msun) is DR4's value and is assumed in the mass fit.
+- **SB2 limits** assume the second star's spectrum looks like a PHOENIX 4600 K or 3800 K model
+  at [M/H] −0.5. Light ratios are for 5000–6800 Å. The conversion to mass uses approximate
+  main-sequence magnitudes, not a fitted isochrone.
+- **s-process**: the controls' classifications come from SIMBAD spectral types and were not
+  checked against abundance papers. Index excesses were not turned into [Ba/Fe]. The star's
+  Teff, log g and [Fe/H] are GSP-Spec values, not measured from these spectra. PASTEL values for
+  the comparison stars are medians of several literature entries.
+- **El-Badry et al.'s RVs.** Only their published table was searched. They may hold unpublished
+  RVs of this star (they list "RV follow-up incomplete"); none are public.
+- **Archives not re-checked**: Gemini (login needed), AAT, SAAO, CFHT, Subaru, LAMOST
+  time-domain beyond V/162. KOA and MAST had no separate positive control in the re-check.
+
+
 ## Reproduce
 
 ```
@@ -1335,5 +1705,14 @@ uv run python -I spikes/gaia_bh/ns_search/rvs_spectrum.py sprocess    # Ce/Zr/Nd
 uv run python -I spikes/gaia_bh/ns_search/rvs_spectrum.py epochs      # epoch spectra, companion limits
 uv run python -I spikes/gaia_bh/ns_search/rvs_spectrum.py ir          # infrared excess vs twins
 uv run python -I spikes/gaia_bh/ns_search/rvs_spectrum.py figure
+uv run python -I spikes/gaia_bh/ns_search/archive_recheck.py         # other archives, 3' + by name
+# by hand: data_release/tables/*.csv from the El-Badry et al. 2026 CaltechDATA zip
+#   (doi 10.22002/0jxb3-ny611) -> <data>/gaia_dr4/ns_search/lit/elbadry2026/caltechdata/data_release/tables/
+uv run python -I spikes/gaia_bh/ns_search/feros_rv.py fetch          # FEROS ADPs, standards (~120 MB)
+uv run python -I spikes/gaia_bh/ns_search/feros_rv.py rv             # RVs, telluric and standard checks
+uv run python -I spikes/gaia_bh/ns_search/feros_rv.py orbit          # DR4 vs DR3, mass -> results/
+uv run python -I spikes/gaia_bh/ns_search/feros_rv.py figure
+uv run python -I spikes/gaia_bh/ns_search/feros_companion.py sb2      # second lines, injections
+uv run python -I spikes/gaia_bh/ns_search/feros_companion.py sprocess # Ba/Y/Sr/Li vs dwarfs + controls
 uv run pytest spikes/gaia_bh/ns_search
 ```
