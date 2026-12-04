@@ -159,8 +159,10 @@ each needs a spectrum from a ground-based telescope.
   with an unseen companion of about 1.6 solar masses on a 3.5-year orbit. Gaia's own velocity measurements
   follow the curve its position measurements predict (figure). A heavy white dwarf is not ruled out. It is
   already a known candidate: El-Badry et al. 2026 list it among their Gaia DR3 candidates under spectroscopic
-  follow-up, and three FEROS spectra from 2022-23 are in the ESO archive. What this adds is the DR4 orbit, the
-  velocity check, and a predicted velocity of +17.3 km/s for mid-March 2027.
+  follow-up, and the ESO archive holds FEROS spectra of it from 2022-23. Velocities measured from those spectra
+  fall on the DR4 orbit (within 1σ) and rule out the older DR3 orbit; with Gaia's own velocities they give a
+  dark mass of 1.44–1.64 solar masses without using the parallax. The spectra show no second star and no
+  barium-star signature. Predicted velocity for mid-March 2027: +18.7 (17.3–20.2) km/s on Gaia's scale.
   Write-up: [`docs/spikes/gaia_ns_search.md`](docs/spikes/gaia_ns_search.md).
 - **Gaia's black-hole table.** A first look at its 29 "uncertain" rows:
   [`docs/spikes/gaia_bh.md`](docs/spikes/gaia_bh.md).
