@@ -17,7 +17,7 @@ for p in (str(HERE), str(GBH), str(GBH / "ns_search"), str(GBH / "deepdive_099")
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from common import DR4, RESULTS, ROOT, SUB, bh_table  # noqa: E402
+from common import DR4, RESULTS, ROOT, SUB, bh_table
 
 BEY = DR4 / "beyond"
 NS = DR4 / "ns_search"

@@ -215,6 +215,20 @@ def simulate(ast, rv, theta, rng, ratio=1.0):
     return ast.assign(w=w), rv.assign(v=v)
 
 
+def dark_theta(theta, inc_deg=60.0, node_deg=120.0, plx_bias=-0.058):
+    """The dark-companion version of a fitted system: keep the RV orbit (P, e, T_peri, gamma, C,
+    H) and the 5 astrometric parameters, and replace the light-centre orbit by the one a dark
+    companion would give (a0 = a1 plx) at inclination ``inc_deg`` (60 deg: the median of random
+    orientations) and node ``node_deg``. Used to ask: had this RV orbit belonged to a dark
+    companion, would the astrometry have shown it?"""
+    th = np.array(theta, float)
+    c, h = th[13], th[14]
+    a1 = np.hypot(c, h) / np.sin(np.radians(inc_deg))
+    om = np.degrees(np.arctan2(c, h))
+    th[8:12] = m.thiele_innes(a1 * (th[5] - plx_bias), om, node_deg, inc_deg)
+    return th
+
+
 def inject(ast, rv, theta, m1, m1_lo, m1_hi, n=50, seed=11, ratio=1.0, plx_bias=-0.058):
     """Inject the best-fit system (or a luminous-companion version) at the real epochs, refit
     from a perturbed start, and record whether the 16-84% m2 interval covers the truth and

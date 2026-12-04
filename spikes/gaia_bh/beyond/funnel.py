@@ -147,6 +147,17 @@ def masses(r, plx, plx_err, rng) -> dict:
         out["m2_p16"], out["m2_p50"], out["m2_p84"] = np.nanpercentile(m2, [16, 50, 84])
     else:
         out["m2_p16"] = out["m2_p50"] = out["m2_p84"] = np.nan
+    if k == "astro" and np.isfinite(getattr(r, "sb1_k", np.nan)) and \
+            abs(r.sb1_period / r.period - 1) < 0.05:
+        # astrometric orbit with an SB1 orbit of the same period (ORBITAL_SB1): the RV swing
+        # gives the star's own orbit size, as for a joint solution
+        kk = R.lognorm_draws(r.sb1_k, r.sb1_k_error, n, rng)
+        sini = np.maximum(np.abs(np.sin(np.radians(
+            rng.normal(r.inclination, np.nan_to_num(r.inclination_error), n)))), 1e-3)
+        a1 = R.a1sini_au(kk, per, np.clip(r.eccentricity, 0, 0.99)) / sini
+        ratio = a1 * p / np.abs(a0)
+        out["rv_ast_ratio_p16"], out["rv_ast_ratio_p50"], out["rv_ast_ratio_p84"] = (
+            np.nanpercentile(ratio, [16, 50, 84]))  # fmt: skip
     if k == "astro":
         a = amrf(max(r.semi_major_axis - r.semi_major_axis_error, 0), plx, r.period, r.m1)
         out["amrf_obs_p16"] = float(a)
@@ -203,11 +214,11 @@ def evaluate(r, rng) -> dict:
     rec["m2_cons"] = mm["m2_p16"] if rel else mm["f_p16"]
     rec["m2_cons_basis"] = "m2 16th pct (isochrone m1 trusted)" if rel else "mass-function floor"
     if not np.isfinite(rec["m2_cons"]) or rec["m2_cons"] <= M2_CUT:
-        fails[2].append(("M_cons", f"conservative m2 {rec['m2_cons']:.2f} <= {M2_CUT} "
-                                   f"({rec['m2_cons_basis']}; primary '{ph['pclass']}')"))  # fmt: skip
+        fails[2].append(("M_cons", (f"conservative m2 {rec['m2_cons']:.2f} <= {M2_CUT} "
+                                   f"({rec['m2_cons_basis']}; primary '{ph['pclass']}')")))  # fmt: skip
     if not rel:
-        doubts.append(("M_m1", f"m1 not trusted (primary '{ph['pclass']}', m1_ref {r.m1_ref}, "
-                               f"flag '{r.flag}')"))  # fmt: skip
+        doubts.append(("M_m1", (f"m1 not trusted (primary '{ph['pclass']}', m1_ref {r.m1_ref}, "
+                               f"flag '{r.flag}')")))  # fmt: skip
     # S3
     agc = ph["abs_g_cons"]
     m2c = rec["m2_cons"]
@@ -217,21 +228,35 @@ def evaluate(r, rng) -> dict:
         l1 = float(R.light_fraction(m2c, agc, MG_OF_MASS, 1))
         l2 = float(R.light_fraction(m2c, agc, MG_OF_MASS, 2))
         rec["ms1_light_frac"], rec["ms2_light_frac"] = l1, l2
+        r16, r84 = mm.get("rv_ast_ratio_p16", np.nan), mm.get("rv_ast_ratio_p84", np.nan)
+        # the RV-to-light-centre size ratio caps the companion's share of the light:
+        # share <= 1 - 1/R (taking q/(1+q) -> 1, the most permissive case)
+        allowed = 1 - 1 / max(r84, 1.0) if np.isfinite(r84) else np.nan
+        rec["companion_light_share_allowed"] = allowed
+        rec["dark_by"] = "light test" if min(l1, l2) > 1 else ""
         if min(l1, l2) <= 1:
-            fails[3].append(("D_light", f"a normal companion could hide: one star gives "
-                                        f"{l1:.2f}, two give {l2:.2f} of the system light"))  # fmt: skip
+            if np.isfinite(allowed) and r16 <= 1.25 and min(l1, l2) > allowed:
+                rec["dark_by"] = "orbit-size ratio"
+            else:
+                fails[3].append(("D_light", f"a normal companion could hide: one star gives "
+                                            f"{l1:.2f}, two give {l2:.2f} of the system light"
+                                            + (f" (orbit ratio allows {allowed:.2f})"
+                                               if np.isfinite(allowed) else "")))  # fmt: skip
         if k == "astro" and rel and np.isfinite(mm.get("amrf_obs_p16", np.nan)):
             t1 = R.amrf_max_observed(r.m1, agc, MG_OF_MASS, 1)
             t2 = R.amrf_max_observed(r.m1, agc, MG_OF_MASS, 2)
             rec["amrf_max1"], rec["amrf_max2"] = t1, t2
             if mm["amrf_obs_p16"] <= max(t1, t2):
-                fails[3].append(("D_amrf", f"light-centre orbit (AMRF {mm['amrf_obs_p16']:.3f} at "
+                fails[3].append(("D_amrf", (f"light-centre orbit (AMRF {mm['amrf_obs_p16']:.3f} at "
                                            f"a0-1sig) reachable by main-sequence companion(s) "
-                                           f"(max {max(t1, t2):.3f})"))  # fmt: skip
-    if k == "astrospectro" and np.isfinite(mm.get("rv_ast_ratio_p16", np.nan)):
+                                           f"(max {max(t1, t2):.3f})")))  # fmt: skip
+    if np.isfinite(mm.get("rv_ast_ratio_p16", np.nan)):
         if mm["rv_ast_ratio_p16"] > 1.25:
-            fails[3].append(("D_ratio", f"star's orbit {mm['rv_ast_ratio_p50']:.2f}x the light "
-                                        "centre's: the companion adds light"))  # fmt: skip
+            fails[3].append(("D_ratio", (f"star's orbit {mm['rv_ast_ratio_p50']:.2f}x the light "
+                                        "centre's: the companion adds light")))  # fmt: skip
+        elif mm["rv_ast_ratio_p84"] < 0.8:
+            fails[3].append(("D_ratio_low", (f"star's orbit {mm['rv_ast_ratio_p50']:.2f}x the light "
+                                            "centre's: RVs and astrometry disagree")))  # fmt: skip
     if k == "sb1" and "Orbital" not in str(r.all_solution_types):
         f_, d_ = R.astrometry_quiet(mm.get("alpha_min_mas", np.nan), r.period, r.g3_ruwe)
         fails[3] += f_

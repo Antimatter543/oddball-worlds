@@ -17,12 +17,12 @@ Plain-language glossary used in the comments:
 
 from __future__ import annotations
 
-import numpy as np
-
 import bcommon  # noqa: F401  (puts ns_search, deepdive_099 and src on sys.path)
+import numpy as np
 from select_dark import near_scan_law  # noqa: F401 - re-exported for the funnel
 
-BASELINE_D = 1850.0  # span of DR4 per-visit data (1739-1854 d in the NS refits)
+BASELINE_D = 1850.0
+DR3_SPAN_D = 1038.0  # Gaia DR3 data span (34 months)  # span of DR4 per-visit data (1739-1854 d in the NS refits)
 SHORT_P = 130.0  # below this the NS search found every testable astrometric heavy orbit spurious
 FSB1 = 1.0361e-7  # Msun / (km/s)^3 / day
 AU_KM = 1.495978707e8
@@ -135,8 +135,8 @@ def pulsation_checks(var_class, fill) -> tuple[list, list]:
     if np.isfinite(fill) and fill > 1.2:
         fail.append(("P_roche", f"star {fill:.1f}x its Roche lobe: orbit cannot be as stated"))
     elif np.isfinite(fill) and fill > 0.8:
-        doubt.append(("P_roche", f"star at {fill:.2f} of its Roche lobe (should be X-ray bright "
-                                 "if the companion is compact, strongly ellipsoidal)"))  # fmt: skip
+        doubt.append(("P_roche", (f"star at {fill:.2f} of its Roche lobe (should be X-ray bright "
+                                 "if the companion is compact, strongly ellipsoidal)")))  # fmt: skip
     return fail, doubt
 
 
@@ -219,12 +219,16 @@ def astrometry_quiet(alpha_min_mas, period, ruwe_dr3) -> tuple[list, list]:
     astrometry (DR3 RUWE well above 1). A quiet RUWE means the light centre hardly moves: the
     companion gives light comparable to the star's, or the RV orbit is wrong."""
     fail, doubt = [], []
-    if not (np.isfinite(alpha_min_mas) and np.isfinite(ruwe_dr3)) or not 30 <= period <= 1000:
+    if not (np.isfinite(alpha_min_mas) and np.isfinite(ruwe_dr3)) or not 30 <= period <= 6000:
         return fail, doubt
+    # beyond ~1.5x DR3's 1038-d window only part of the orbit is seen and the proper motion
+    # absorbs most of it; the left-over curvature is ~0.6 alpha (2 T / P)^2 (half an orbit seen:
+    # 0.6 alpha). A rough factor, stated in the write-up.
+    alpha_min_mas = alpha_min_mas * min(1.0, 0.6 * (2 * DR3_SPAN_D / period) ** 2)
     if alpha_min_mas > 1.0 and ruwe_dr3 < 1.4:
-        fail.append(("D_quiet", f"orbit predicts >= {alpha_min_mas:.1f} mas wobble but DR3 RUWE "
-                                f"{ruwe_dr3:.2f}: light centre barely moves"))  # fmt: skip
+        fail.append(("D_quiet", (f"orbit predicts >= {alpha_min_mas:.1f} mas wobble but DR3 RUWE "
+                                f"{ruwe_dr3:.2f}: light centre barely moves")))  # fmt: skip
     elif alpha_min_mas > 0.3 and ruwe_dr3 < 1.4:
-        doubt.append(("D_quiet", f"predicted wobble >= {alpha_min_mas:.2f} mas, DR3 RUWE "
-                                 f"{ruwe_dr3:.2f}"))  # fmt: skip
+        doubt.append(("D_quiet", (f"predicted wobble >= {alpha_min_mas:.2f} mas, DR3 RUWE "
+                                 f"{ruwe_dr3:.2f}")))  # fmt: skip
     return fail, doubt

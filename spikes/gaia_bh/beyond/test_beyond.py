@@ -76,7 +76,12 @@ def test_astrometry_quiet():
     assert not f and not d
     f, d = R.astrometry_quiet(0.5, 300.0, 1.0)
     assert not f and d
-    f, d = R.astrometry_quiet(5.0, 3000.0, 1.0)  # longer than the window: not tested
+    # longer than DR3's window: only the curvature counts (factor 0.6 (2 T / P)^2)
+    f, _ = R.astrometry_quiet(5.0, 3000.0, 1.0)
+    assert f
+    f, d = R.astrometry_quiet(2.0, 5000.0, 1.0)
+    assert not f and not d
+    f, d = R.astrometry_quiet(50.0, 8000.0, 1.0)  # beyond 6000 d: not tested
     assert not f and not d
 
 
@@ -153,7 +158,7 @@ def test_rv_basis_matches_finite_difference_of_z():
 def test_joint_fit_recovers_dark_companion_and_flags_luminous_one():
     import jointfit as J
 
-    ast, rv, theta, m2 = _synthetic()
+    ast, rv, _theta, m2 = _synthetic()
     f = J.fit(ast, rv, 590.0, 0.25, 90.0)
     s = J.summarise(ast, rv, f, 1.0, 0.95, 1.05, plx_bias=0.0, plx_sys=0.0, n=2000)
     lo, mid, hi = s["m2_rv_p16_50_84"]
@@ -169,6 +174,14 @@ def test_joint_fit_recovers_dark_companion_and_flags_luminous_one():
     assert abs(st2[1] - 1.6) < 0.1 and not J.agrees(*st2)
 
 
+def test_dark_theta_rebuilds_the_light_centre_orbit():
+    import jointfit as J
+
+    _, _, theta, _ = _synthetic()  # built with i = 60, node = 120, ratio 1
+    th = J.dark_theta(theta, 60.0, 120.0, plx_bias=0.0)
+    assert np.allclose(th, theta, atol=1e-9)
+
+
 def test_scrambled_rvs_rarely_agree():
     import jointfit as J
 
@@ -176,3 +189,23 @@ def test_scrambled_rvs_rarely_agree():
     out = J.scramble_null(ast, rv, theta[:3], n=200, plx_bias=0.0)
     assert out["observed"]["agrees"]
     assert out["far"] < 0.05
+
+
+# ---------------------------------------------------------------- SB1 epoch-RV tests
+def test_sb1_search_and_null_separate_real_orbit_from_noise():
+    import sb1_epochs as S
+
+    rng = np.random.default_rng(5)
+    t = np.sort(rng.uniform(0, 1800, 25))
+    orb = {"period": 12.3, "t_peri": 4.0, "ecc": 0.2, "omega": 70.0, "K": 40.0, "gamma": 15.0}
+    s = np.full(25, 3.0)
+    v = S.rv_model(t, **{k: orb[k] for k in ("period", "t_peri", "ecc")}, omega_deg=orb["omega"],
+                   k=orb["K"], gamma=orb["gamma"]) + rng.normal(0, 3.0, 25)  # fmt: skip
+    real = S.analyse(t, v, s, orb, n_null=12)
+    assert real["search_finds_published"] and real["far"] == 0.0
+    assert abs(real["K_refit"] / 40 - 1) < 0.1 and real["K_drop2_over_K"] > 0.8
+    # pure noise with two wild epochs: a big 'orbit' fitted through the outliers is not robust
+    v2 = 15 + rng.normal(0, 3.0, 25)
+    v2[[3, 17]] += [250.0, -230.0]
+    fake = S.analyse(t, v2, s, orb | {"K": 200.0}, n_null=12)
+    assert fake["far"] > 0.05 or fake["K_drop2_over_K"] < 0.3
