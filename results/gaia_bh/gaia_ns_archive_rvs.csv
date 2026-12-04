@@ -1,0 +1,2 @@
+source_id,survey,mjd,date,rv,rv_err,zp_err,phase,mode,pred,pred_sigma,resid,z,chi2,dof,chi2_constant,gaia_gamma,gaia_amp,k_pred,note
+1850894135919411840,LAMOST DR11 LRS,59875,2022-10-23,-12.56,2.73,5,0.81785,full prediction,-2.4941,5.7955,-10.066,-1.7369,3.0167,1,0.0044217,-12.179,14.631,15.889,V_162_dr11sl ObsID 1048505094
