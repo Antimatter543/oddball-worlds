@@ -1,4 +1,4 @@
-# refs.bib: 47 entries; checked 2026-12-04 06:41 UTC
+# refs.bib: 53 entries; checked 2026-12-04 08:11 UTC
 [OK] gaia2016
   crossref: Gaia Collaboration, Prusti, de Bruijne, Brown et al. (2016) Astronomy &amp; Astrophysics 595, A1: the gaia mission
   arXiv:1609.04153:  Gaia Collaboration (2016) The Gaia mission | journal_ref: - | doi: 10.1051/0004-6361/201629272
@@ -104,10 +104,22 @@
   arXiv:2307.12546: J. Ballet, P. Bruel, T. H. Burnett, B. Lott et al. (2023) Fermi Large Area Telescope Fourth Source Catalog Data Release 4 (4FGL-DR4) | journal_ref: - | doi: -
 [OK] manchester2005
   crossref: Manchester, Hobbs, Teoh, Hobbs (2005) The Astronomical Journal 129, 1993: the australia telescope national facility pulsar catalogue
-[OK] contursi2023
-  crossref: Contursi, de Laverny, Recio-Blanco, Spitoni et al. (2023) Astronomy &amp; Astrophysics 670, A106: the cerium content of the milky way as revealed by gaia dr3 gsp spec abundances
-  arXiv:2207.05368: G. Contursi, P. de Laverny, A. Recio-Blanco, E. Spitoni et al. (2022) The cerium content of the Milky Way as revealed by Gaia DR3 GSP-Spec abundances | journal_ref: - | doi: 10.1051/0004-6361/202244469
 [OK*] mann2019
   crossref: Mann, Dupuy, Kraus, Gaidos et al. (2019) The Astrophysical Journal 871, 63: how to constrain your m dwarf ii the massluminositymetallicity relation from 0 075 to 0 70 solar masses
   ! title overlap 0.79
   ! explained: title: Crossref writes 'Mass-Luminosity-Metallicity' with en dashes, which the normaliser joins into one word; the title is otherwise identical
+[OK*] kaufer1999
+  ! manual (no doi or eprint)
+  ! explained: checked by hand: The Messenger 95, pp. 8-12, title and the eight authors read from ESO's PDF of the article (eso.org/sci/publications/messenger/archive/no.95-mar99/messenger-no95-8-12.pdf); ESO's FEROS page names it as the reference paper; no DOI
+[OK] husser2013
+  crossref: Husser, Wende-von Berg, Dreizler, Homeier et al. (2013) Astronomy &amp; Astrophysics 553, A6: a new extensive library of phoenix stellar atmospheres and synthetic spectra
+[OK] soubiran2018
+  crossref: Soubiran, Jasniewicz, Chemin, Zurbach et al. (2018) Astronomy &amp; Astrophysics 616, A7: gaia data release 2 the catalogue of radial velocity standard stars
+[OK] soubiran2016
+  crossref: Soubiran, Le Campion, Brouillet, Chemin (2016) Astronomy &amp; Astrophysics 591, A118: the pastel catalogue 2016 version
+[OK] astropy2022
+  crossref: The Astropy Collaboration, Price-Whelan, Lim, Earl et al. (2022) The Astrophysical Journal 935, 167: the astropy project sustaining and growing a community oriented open source project and the latest major relea
+[OK] noll2012
+  crossref: Noll, Kausch, Barden, Jones et al. (2012) Astronomy &amp; Astrophysics 543, A92: an atmospheric radiation model for cerro paranal i the optical spectral range
+[OK] elbadry2026data
+  crossref: El-Badry (2026) CaltechDATA , : spectra radial velocities and summary tables from gaia dr3 compact object binary candidate follow up

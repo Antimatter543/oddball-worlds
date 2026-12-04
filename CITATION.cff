@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
-title: "Ten neutron-star candidates among Gaia DR4 astrometric binaries, and a null search for black holes outside the DR4 black-hole table"
+title: "Archival FEROS velocities agree with the Gaia DR4 orbit of the 1.5 Msun dark-companion candidate Gaia DR4 6687541573416724608, with nine further candidates and a null black-hole search"
 type: software
 authors:
   - family-names: Fowdar
@@ -17,3 +17,4 @@ keywords:
   - neutron stars
   - white dwarfs
   - black holes
+  - FEROS

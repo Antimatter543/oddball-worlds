@@ -1,4 +1,4 @@
-"""Check every entry of refs.bib against Crossref (doi) and the arXiv API (eprint).
+"""Check every entry of refs.bib against Crossref or DataCite (doi) and the arXiv API (eprint).
 
 For each entry it prints what the registry says (authors, year, journal, volume, first page,
 title) next to what the .bib says, and flags mismatches in first author, year, volume, first
@@ -32,6 +32,9 @@ KNOWN = {
     "Crossref's print date is 2022",
     "mann2019": "title: Crossref writes 'Mass-Luminosity-Metallicity' with en dashes, which the "
     "normaliser joins into one word; the title is otherwise identical",
+    "kaufer1999": "checked by hand: The Messenger 95, pp. 8-12, title and the eight authors read from "
+    "ESO's PDF of the article (eso.org/sci/publications/messenger/archive/no.95-mar99/"
+    "messenger-no95-8-12.pdf); ESO's FEROS page names it as the reference paper; no DOI",
     "pourbaix2004": "title: Crossref's title carries MathML markup for 'SB9'",
     "gaiadr4": "checked by hand: the Gaia DR4 documentation bibliography lists 'Gaia Collaboration, "
     "A. Brown, and A. Vallenari (2026b) Gaia Data Release 4: content and properties. submitted.'",
@@ -79,6 +82,19 @@ def get(url: str, accept: str | None = None) -> bytes:
         return r.read()
 
 
+def datacite(doi: str) -> dict:
+    """DataCite record (for data-set DOIs such as CaltechDATA's 10.22002, not in Crossref)."""
+    a = json.loads(get(f"https://api.datacite.org/dois/{doi}"))["data"]["attributes"]
+    return {
+        "authors": [c.get("familyName") or c.get("name") or "" for c in a.get("creators", [])],
+        "year": str(a.get("publicationYear")),
+        "journal": a.get("publisher") or "",
+        "volume": "",
+        "page": "",
+        "title": (a.get("titles") or [{}])[0].get("title", ""),
+    }
+
+
 def crossref(doi: str) -> dict:
     m = json.loads(get(f"https://api.crossref.org/works/{doi}"))["message"]
     authors = [a.get("family") or a.get("name") or "" for a in m.get("author", [])]
@@ -117,9 +133,13 @@ def check(entry: dict) -> list[str]:
     fam = first_family(entry.get("author", ""))
     if "doi" in entry:
         try:
-            cr = crossref(entry["doi"])
+            cr = (
+                datacite(entry["doi"])
+                if entry["doi"].startswith("10.22002/")
+                else crossref(entry["doi"])
+            )
         except Exception as ex:  # noqa: BLE001 - report and continue
-            flags.append(f"CROSSREF FAILED ({type(ex).__name__})")
+            flags.append(f"CROSSREF/DATACITE FAILED ({type(ex).__name__})")
             cr = None
         if cr:
             reg_fams = [norm(a) for a in cr["authors"] if a]

@@ -3,12 +3,13 @@
 Inputs (all committed, nothing downloaded):
   results/gaia_bh/gaia_ns_candidates.csv                     the ten tier A-C candidates
   results/gaia_bh/gaia_ns_muellerhorn26.csv                  Mueller-Horn et al. 2026 match
-  results/gaia_bh/gaia_ns_rv_forecast_6687541573416724608.csv predicted RV curve
+  results/gaia_bh/gaia_ns_rv_forecast_6687541573416724608.csv predicted RV curve (Gaia RVs only)
+  results/gaia_bh/gaia_ns_feros_rvs.csv                      FEROS RVs of the standout + controls
   results/gaia_bh/gaia_bh_beyond_funnel.csv                  black-hole search funnel
   results/gaia_bh/gaia_bh_beyond_candidates.csv              black-hole search survivors
   docs/spikes/gaia_ns_search.md                              neutron-star funnel table (the
                                                              counts exist only there)
-Outputs: paper/generated/{candidates,funnel_ns,funnel_bh}.tex and numbers.tex (\newcommand
+Outputs: paper/generated/{candidates,funnel_ns,funnel_bh,feros}.tex and numbers.tex (\newcommand
 macros for every CSV-derived number quoted in the text).
 
     uv run python paper/make_tables.py
@@ -39,9 +40,11 @@ def f(x: str, nd: int) -> str:
     return f"{float(x):.{nd}f}"
 
 
-def interval(p16: str, p50: str, p84: str, nd: int = 2) -> str:
+def interval(p16: str, p50: str, p84: str, nd: int = 2, sign: bool = False) -> str:
     """median with asymmetric errors to the 16th and 84th percentiles"""
     a, b, c = float(p16), float(p50), float(p84)
+    if sign:
+        return f"${b:+.{nd}f}^{{+{c - b:.{nd}f}}}_{{-{b - a:.{nd}f}}}$"
     return f"${b:.{nd}f}^{{+{c - b:.{nd}f}}}_{{-{b - a:.{nd}f}}}$"
 
 
@@ -205,6 +208,72 @@ def funnel_bh() -> str:
     return "\n".join(out) + "\n"
 
 
+ZP_GAIA = 0.5  # km/s, assumed Gaia-FEROS zero-point allowance (gaia_ns_search.md, FEROS sect. 4)
+
+
+def feros_z(r: dict, lab: str) -> float:
+    """(measured - median prediction) / sqrt(total RV error^2 + 0.5^2 + half 16-84 width^2):
+    the convention of gaia_ns_search.md's FEROS orbit test; it reproduces the CSV's z_dr4_abs."""
+    lo, md, hi = (float(r[f"pred_{lab}_p{q}"]) for q in (16, 50, 84))
+    return (float(r["rv"]) - md) / math.sqrt(
+        float(r["rv_err_tot"]) ** 2 + ZP_GAIA**2 + ((hi - lo) / 2) ** 2
+    )
+
+
+def feros_table() -> str:
+    star = [r for r in rows("gaia_ns_feros_rvs.csv") if r["kind"] == "star"]
+    for r in star:  # the convention must reproduce the committed z values
+        if abs(feros_z(r, "dr4") - float(r["z_dr4_abs"])) > 0.01:
+            raise ValueError(f"z convention does not match the CSV for {r['date']}")
+    out = [
+        r"\begin{tabular}{@{}l r r r r r r@{}}",
+        r"\toprule",
+        r"Date (UT) & S/N & RV (\kms) & DR4 predicted & $\sigma$ & DR3 predicted & $\sigma$ \\",
+        r"\midrule",
+    ]
+    for r in star:
+        pr = []
+        for lab in ("dr4", "dr3own"):
+            pr.append(
+                interval(
+                    r[f"pred_{lab}_p16"], r[f"pred_{lab}_p50"], r[f"pred_{lab}_p84"], 1, sign=True
+                )
+            )
+            pr.append(f"${feros_z(r, lab):+.1f}$")
+        snr = next(
+            x["snr"]
+            for x in rows("gaia_ns_feros_sprocess.csv")
+            if x["kind"] == "star_epoch" and x["dp_id"] == r["dp_id"]
+        )
+        out.append(
+            f"{r['date']} & {float(snr):g} & ${float(r['rv']):+.2f}\\pm{float(r['rv_err_tot']):.2f}$ & "
+            + " & ".join(pr)
+            + r" \\"
+        )
+    out += [r"\bottomrule", r"\end{tabular}"]
+    return "\n".join(out) + "\n"
+
+
+def feros_numbers() -> dict:
+    a = rows("gaia_ns_feros_rvs.csv")
+    std = [float(r["rv_minus_cat"]) for r in a if r["kind"] == "standard"]
+    eb = [float(r["rv_minus_cat"]) for r in a if r["kind"] == "elbadry"]
+    n_std_stars = len({r["name"] for r in a if r["kind"] == "standard"})
+    n_eb_stars = len({r["name"] for r in a if r["kind"] == "elbadry"})
+    mean = lambda x: sum(x) / len(x)
+    sd = lambda x: math.sqrt(sum((v - mean(x)) ** 2 for v in x) / (len(x) - 1))
+    return {
+        "FEstdN": str(len(std)),
+        "FEstdStars": str(n_std_stars),
+        "FEstdMean": f"{mean(std):+.2f}",
+        "FEstdSd": f"{sd(std):.2f}",
+        "FEebN": str(len(eb)),
+        "FEebStars": str(n_eb_stars),
+        "FEebMean": f"{mean(eb):+.2f}",
+        "FEebSd": f"{sd(eb):.2f}",
+    }
+
+
 def numbers(cands: list[dict]) -> str:
     so = next(r for r in cands if r["source_id"] == STANDOUT)
     mh = next(r for r in rows("gaia_ns_muellerhorn26.csv") if r["source_id"] == STANDOUT)
@@ -268,13 +337,16 @@ def numbers(cands: list[dict]) -> str:
         # forecast
         "FCmarDate": mar["date"],
         "FCmar": f(mar["rv_p50"], 1),
-        "FCmarErr": f"{(float(mar['rv_p84']) - float(mar['rv_p16'])) / 2:.1f}",
+        "FCmarLo": f(mar["rv_p16"], 1),
+        "FCmarHi": f(mar["rv_p84"], 1),
         "FCmarHours": f(mar["hours_dark_alt30_lasilla"], 1),
         "FCperiDate": peri["date"],
         "FCnextPeri": nxt.strftime("%B %Y"),
         # tier counts
         **{f"N{t}": str(n) for t, n in tiers.items()},
         "Nrows": str(sum(tiers.values())),
+        # FEROS controls, from gaia_ns_feros_rvs.csv
+        **feros_numbers(),
         # black-hole search survivor
         "BHid": BH_SURVIVOR,
         "BHG": f(bh["G"], 1),
@@ -308,6 +380,7 @@ def main() -> None:
     (OUT / "candidates.tex").write_text(head + candidates_table(cands))
     (OUT / "funnel_ns.tex").write_text(head + funnel_ns())
     (OUT / "funnel_bh.tex").write_text(head + funnel_bh())
+    (OUT / "feros.tex").write_text(head + feros_table())
     (OUT / "numbers.tex").write_text(head + numbers(cands))
     print(f"wrote {', '.join(p.name for p in sorted(OUT.glob('*.tex')))}")
 

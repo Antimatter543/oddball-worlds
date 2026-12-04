@@ -4,6 +4,7 @@ Input: results/gaia_bh/gaia_ns_rv_forecast_6687541573416724608.csv (15-day grid 
 RV on Gaia's velocity scale, 16/50/84th percentiles, and dark hours above 30 deg altitude at
 La Silla). The systemic velocity, +3.6 km/s, is the fitted value quoted in
 docs/spikes/gaia_ns_search.md (Archive sweep, "Timing matters"); it is not in the CSV.
+The Gaia + FEROS predictions at three dates are copied from the FEROS section of that write-up.
 Drawn for greyscale: black median, grey band, hatched unobservable spans, dashed systemic line.
 
     uv run python paper/make_figures.py
@@ -58,9 +59,16 @@ def main() -> None:
                 zorder=0,
             )
     ax.fill_between(
-        d, p16, p84, color="0.55", alpha=0.6, linewidth=0, zorder=2, label="16th-84th percentile"
+        d,
+        p16,
+        p84,
+        color="0.55",
+        alpha=0.6,
+        linewidth=0,
+        zorder=2,
+        label="Gaia RVs only: 16th-84th percentile",
     )
-    ax.plot(d, p50, color="black", lw=1.1, zorder=3, label="predicted RV (median)")
+    ax.plot(d, p50, color="black", lw=1.1, zorder=3, label="Gaia RVs only: median")
     ax.axhline(
         GAMMA, color="black", ls="--", lw=0.8, zorder=1, label=f"systemic velocity (+{GAMMA} km/s)"
     )
@@ -75,14 +83,24 @@ def main() -> None:
             ha="center",
             transform=ax.get_xaxis_transform(),
         )
-    m = date.fromisoformat(march["date"])
+    # Gaia + FEROS fit (FEROS offset free): its predictions on Gaia's scale at three dates, as
+    # quoted in gaia_ns_search.md ("Ground-based FEROS spectra", sect. 4, "Next epoch"); the
+    # repository has no CSV of this curve, so the three values are copied here.
+    gf = [("2027-03-15", 17.3, 18.7, 20.2), ("2027-07-15", 14.1, 15.0, 15.9),
+          ("2027-11-01", 11.4, 12.1, 12.9)]  # fmt: skip
+    gd = [date.fromisoformat(x[0]) for x in gf]
+    gm = [x[2] for x in gf]
+    ax.errorbar(gd, gm, yerr=[[x[2] - x[1] for x in gf], [x[3] - x[2] for x in gf]], fmt="s",
+                ms=4, mfc="white", mec="black", color="black", lw=0.9, capsize=2, zorder=4,
+                label="Gaia + FEROS fit, 16th-84th")  # fmt: skip
     mv, lo, hi = float(march["rv_p50"]), float(march["rv_p16"]), float(march["rv_p84"])
-    ax.errorbar([m], [mv], yerr=[[mv - lo], [hi - mv]], fmt="o", ms=3.5, color="black", zorder=4)
     ax.annotate(
-        f"{march['date']}: {mv:+.1f} km/s",
-        xy=(m, mv),
-        xytext=(m + timedelta(days=150), mv + 3.5),
+        f"mid-March 2027: {gm[0]:+.1f} ({gf[0][1]:.1f} to {gf[0][3]:.1f}) with FEROS;\n"
+        f"{mv:+.1f} ({lo:.1f} to {hi:.1f}) from Gaia alone",
+        xy=(gd[0], gm[0]),
+        xytext=(gd[0] + timedelta(days=120), 19.5),
         fontsize=7,
+        va="center",
         arrowprops={"arrowstyle": "-", "lw": 0.6},
     )
     ax.axvspan(
@@ -95,12 +113,12 @@ def main() -> None:
         label="no dark time above 30° at La Silla",
     )
     ax.set_xlim(d[0], peri2 + timedelta(days=60))  # the CSV stops at its last row
-    ax.set_ylim(-28, 24)
+    ax.set_ylim(-28, 26)
     ax.set_ylabel("radial velocity (km/s, Gaia scale)")
     ax.set_xlabel("date (UT)")
     ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=(1, 7)))
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
-    ax.legend(loc="upper right", fontsize=6.5, frameon=True, framealpha=0.95, ncol=1)
+    ax.legend(loc="lower center", fontsize=6.5, frameon=True, framealpha=0.95, ncol=2)
     fig.tight_layout()
     OUT.parent.mkdir(exist_ok=True)
     fig.savefig(OUT)
