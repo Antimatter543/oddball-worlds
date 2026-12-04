@@ -1,0 +1,47 @@
+{
+  "title": "Ten neutron-star candidates among Gaia DR4 astrometric binaries, and a null search for black holes outside the DR4 black-hole table",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-04",
+  "description": "We searched the Gaia Data Release 4 (DR4) binary-star tables for low-mass main-sequence stars (m1 ≤ 1.2 M⊙) whose astrometric orbit implies an unseen companion heavier than 1.4 M⊙. Starting from 4.06 million astrometric mass estimates, catalogue cuts left 104 sources outside the DR4 black-hole table. We refitted ten of them from DR4's per-visit astrometry and rank them in three tiers (3 A, 4 B, 3 C) with median dark-companion masses of 1.56–2.27 M⊙ from the astrometry. These are candidates, not discoveries: none has a ground-based radial-velocity orbit, and for every one a massive white dwarf, a pair of white dwarfs or a systematic error shared by all Gaia transits remains possible. The strongest, Gaia DR4 6687541573416724608 (G = 12.1, 354 pc, P = 1267.2 d, e = 0.79), has a companion mass of 1.51–1.58–1.66 M⊙ (16th–50th–84th percentiles), and 39 Gaia epoch radial velocities that were not used in its orbit follow the predicted dark-companion curve (χ² = 41.8 for 38 degrees of freedom, with only the systemic velocity fitted). The mass from the velocity amplitude alone, without the parallax, is 1.32–1.50–1.70 M⊙, so a massive white dwarf is not excluded. Gaia's own spectra show no second set of lines and are too insensitive to test for s-process enrichment. This star was already in two DR3-based compilations, one of which reports ground-based spectroscopy with incomplete radial-velocity follow-up; we found no ground-based spectrum of it in the public archives we searched. We give its predicted velocity for March 2027 (+17.3 ± 0.3 km/s on the Gaia scale), when it is next observable. In a second search, of the 2,618 DR4 sources outside the black-hole table whose companion lower mass bound exceeds 3 M⊙, 33 passed the catalogue steps, and 32 of them fail a test on their own epoch radial velocities. The one survivor is most likely also spurious. We find no credible new black-hole candidate.",
+  "creators": [
+    {
+      "name": "Fowdar, Yuvraj",
+      "affiliation": "Independent, Brisbane, Australia",
+      "orcid": "0009-0001-3638-2384"
+    }
+  ],
+  "keywords": [
+    "Gaia DR4",
+    "astrometric binaries",
+    "neutron stars",
+    "white dwarfs",
+    "black holes",
+    "dark companions",
+    "radial velocities"
+  ],
+  "license": "cc-by-4.0",
+  "notes": "The PDF and tables are licensed CC-BY-4.0; the code in the linked repository is MIT-licensed. Candidates, not discoveries. Analysis code and text were produced by AI coding agents (Anthropic's Claude), directed and reviewed by the author. The neutron-star funnel (Table 1) exists only in docs/spikes/gaia_ns_search.md and the PDF; there is no separate CSV for it.",
+  "language": "eng",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/Antimatter543/oddball-worlds",
+      "relation": "isSupplementedBy",
+      "resource_type": "software",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://antimatter543.github.io/oddball-worlds/",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ],
+  "files": [
+    "paper/ns_candidates.pdf",
+    "results/gaia_bh/gaia_ns_candidates.csv",
+    "results/gaia_bh/gaia_ns_rv_forecast_6687541573416724608.csv",
+    "results/gaia_bh/gaia_bh_beyond_candidates.csv",
+    "results/gaia_bh/gaia_bh_beyond_funnel.csv"
+  ],
+  "_comment": "Draft metadata for a manual Zenodo upload (not uploaded). 'files' lists the files to attach; it is not a Zenodo API field. Check every result file is tracked in the repo at the cited commit before upload."
+}
