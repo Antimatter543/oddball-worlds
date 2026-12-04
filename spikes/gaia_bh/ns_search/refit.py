@@ -94,13 +94,16 @@ def orbit_row(sid: int, solution_type: str) -> pd.Series:
     return o.iloc[0]
 
 
+FLAGS = SUB / "NssEpochFlags__ns_refit.parquet"
+
+
 def load(sid: int, solution_type: str):
     xml = votable_path(sid)
     if xml is None:
         raise SystemExit(f"{sid}: no epoch astrometry on disk (run epochs_fetch.py)")
     tr = ep.read_votable(xml)
     ccd = ep.per_ccd(tr)
-    fl = pd.read_parquet(SUB / "NssEpochFlags__ns_refit.parquet")
+    fl = pd.read_parquet(FLAGS)
     fl = fl[(fl.source_id == sid) & (fl.solution_type == solution_type)]
     row = orbit_row(sid, solution_type)
     b = ep.bin_transits(ccd, fl)
@@ -116,7 +119,14 @@ def main(argv=None):
     ap.add_argument("--nboot", type=int, default=200)
     ap.add_argument("--ninj", type=int, default=100)
     ap.add_argument("--seed", type=int, default=20261203)
+    ap.add_argument("--flags-tag", default="ns_refit",
+                    help="NssEpochFlags__<tag>.parquet holding this source's epoch flags")
+    ap.add_argument("--outdir", default=None, help="output folder (default outputs/.../refit)")
     a = ap.parse_args(argv)
+    global FLAGS, OUTD
+    FLAGS = SUB / f"NssEpochFlags__{a.flags_tag}.parquet"
+    if a.outdir:
+        OUTD = Path(a.outdir)
     sid = a.source_id
     OUTD.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(a.seed)
@@ -217,7 +227,8 @@ def main(argv=None):
 
     # 6. masses from the bootstrap orbits near the published period
     mm = pd.concat([pd.read_parquet(NS / f, filters=[("source_id", "=", sid)])
-                    for f in ("NssMasses.parquet", "NssMassesSupp.parquet")]).iloc[0]  # fmt: skip
+                    for f in ("NssMasses.parquet", "NssMassesSupp.parquet")])  # fmt: skip
+    mm = mm.iloc[0] if len(mm) else None  # some BH-table rows have no nss_masses row
     bias = -0.058  # BH-table median, used only if the source's own value is not on disk
     gfp = SUB / "GaiaSource__ns_s5.parquet"
     if gfp.exists():
@@ -226,7 +237,7 @@ def main(argv=None):
         if len(v) and np.isfinite(v.iloc[0]):
             bias = float(v.iloc[0])
     sel = bo[np.abs(bo.period / row.period - 1) < 0.03]
-    k = len(sel)
+    k = len(sel) if mm is not None else 0
     if k:
         plx = sel.parallax.to_numpy() - bias + rng.normal(0, PLX_SYS, k)
         lo, hi = mm.m1 - mm.m1_lower, mm.m1_upper - mm.m1
