@@ -58,6 +58,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lightcurves"))
 FAR_FAIL = 0.05  # scrambled-null false-alarm rate above which a check fails
 FAR_PASS = 0.01  # ... and below which it passes outright (between: doubt)
 K_DROP_MIN = 0.7
+# longest period ns_search/refit.py searches (1 / F_LO). Not imported: refit pulls in
+# deepdive_099/analyse.py, which would shadow lightcurves/analyse.py here.
+REFIT_PMAX = 3000.0
 AST_CHI2_MAX = 5.0  # astrometric residuals per transit (chi2/n) above which the fit is not trusted
 XRAY = {"erass1": "eROSITA eRASS1 (western Galactic half only)",
         "rosat": "ROSAT 2RXS (all sky, shallow)", "xmm": "4XMM-DR13 (pointed)",
@@ -82,7 +85,7 @@ def check_rv_epochs(s) -> tuple[str, str]:
     return "pass", why
 
 
-def check_refit(sid: int, kind: str) -> tuple[str, str]:
+def check_refit(sid: int, kind: str, period: float) -> tuple[str, str]:
     """Per-visit refit with a 100-draw bootstrap (``ns_search/refit.py --flags-tag beyond``), the
     DR4 paper's credibility test for astrometric orbits. Same data as the orbit: not independent."""
     if kind == "sb1":
@@ -93,6 +96,11 @@ def check_refit(sid: int, kind: str) -> tuple[str, str]:
     b = json.loads(fp.read_text()).get("bootstrap")
     if not b:
         return "not checked", "refit did not finish"
+    if period > 0.95 * REFIT_PMAX:
+        # the refit's period search stops at 1/F_LO: a longer period cannot be recovered, so
+        # the bootstrap says nothing (Gaia BH3, 4143 d, would otherwise "fail")
+        return "not checked", (f"period {period:.0f} d beyond the refit's search range "
+                               f"({REFIT_PMAX:.0f} d)")  # fmt: skip
     why = (f"bootstrap period p16-84 {b['period_p16_50_84'][0]:.1f}-{b['period_p16_50_84'][2]:.1f} d, "
            f"{b['frac_within_3pct']:.0%} within 3% of the published period")  # fmt: skip
     return ("pass" if b["paper_criterion_pass"] else "fail"), why
@@ -276,7 +284,7 @@ def build():
         s = sb1.loc[sid].to_dict() if sid in sb1.index else None
         c["rv_epochs"] = check_rv_epochs(s) if r.kind == "sb1" else (
             "not checked", "astrometric orbit: epoch RVs enter the joint fit instead")  # fmt: skip
-        c["refit"] = check_refit(sid, r.kind)
+        c["refit"] = check_refit(sid, r.kind, r.period)
         c["astrometry"] = check_astrometry(jt.loc[sid].to_dict() if sid in jt.index else None)
         # identical checks for start and control; only the catalogue cache differs
         ex_, gx_, ld_ = (ext, galex, EF.load) if start else (ext_ctl, galex_ctl, X.load)

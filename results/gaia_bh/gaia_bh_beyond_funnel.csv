@@ -29,17 +29,11 @@ stage,set,n
 3 dark (light test / orbit-size ratio / AMRF / astrometry quiet),control grade 2,0.0
 3 dark (light test / orbit-size ratio / AMRF / astrometry quiet),control grade 3,4.0
 3 dark (light test / orbit-size ratio / AMRF / astrometry quiet),Gaia BH1-3,3.0
-4 tested at stage 4,start,33.0
-4 tested at stage 4,control all,34.0
-4 tested at stage 4,control grade 1,24.0
-4 tested at stage 4,control grade 2,2.0
-4 tested at stage 4,control grade 3,8.0
-4 tested at stage 4,Gaia BH1-3,3.0
 4 no stage-4 fail,start,1.0
-4 no stage-4 fail,control all,29.0
+4 no stage-4 fail,control all,24.0
 4 no stage-4 fail,control grade 1,24.0
-4 no stage-4 fail,control grade 2,1.0
-4 no stage-4 fail,control grade 3,4.0
+4 no stage-4 fail,control grade 2,0.0
+4 no stage-4 fail,control grade 3,0.0
 4 no stage-4 fail,Gaia BH1-3,3.0
 4 tier A,start,0.0
 4 tier A,control all,0.0
@@ -54,9 +48,9 @@ stage,set,n
 4 tier B,control grade 3,0.0
 4 tier B,Gaia BH1-3,0.0
 4 tier C,start,1.0
-4 tier C,control all,29.0
+4 tier C,control all,24.0
 4 tier C,control grade 1,24.0
-4 tier C,control grade 2,1.0
-4 tier C,control grade 3,4.0
+4 tier C,control grade 2,0.0
+4 tier C,control grade 3,0.0
 4 tier C,Gaia BH1-3,3.0
 expected false survivors of stages 1-3 (mass up-scatter),start,1.36

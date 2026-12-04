@@ -36,7 +36,7 @@ Intermediate files are in `<data>/gaia_dr4/beyond/` and are not committed.
 | 1: orbit credible (significance, flags, scan-law aliases, pulsators, Roche lobe) | 1641 | 25 | 17 | 15 | 3 |
 | 2: m2 > 3 Msun at 84%, with a trusted m1 (else the m1-free mass-function floor) | 93 | 25 | 5 | 8 | 3 |
 | 3: dark (light test, orbit-size ratio, light-centre size, "astrometry too quiet") | **33** | 24 | 0 | 4 | 3 |
-| 4: no fail in Gaia epoch RVs, refit, joint astrometry+RV fit, survey RVs, light curves | **1** | 24 | 0 | see below | 3 |
+| 4: no fail in Gaia epoch RVs, refit, joint astrometry+RV fit, survey RVs, light curves | **1** | 24 | 0 | 0 | 3 |
 | 4: tier A / B / C | 0 / 0 / 1 | 0 / 0 / 24 | | | 0 / 0 / 3 |
 
 Expected false survivors of stages 1–3 from mass up-scatter (lighter companions measured above
@@ -148,14 +148,20 @@ the points do not follow the curve.*
     them: their predicted wobble is 4.5 and 9.1 mas over DR3's 34 months, and RUWE is 1.25 and
     1.02. The joint fit rejects them again (R ≈ 160, while injected dark companions agree in
     100% of cases), and also BHOI-095 and BHOI-065.
-  - **BHOI-050, 089 and 093 (refuted as "bad bootstrap") pass stages 1–3, and nothing at stage 4
-    can test them** (G 14.3–16.2, no epoch RVs). The per-visit refit with bootstrap is the test
-    the DR4 team used; its result is below.
-- **What separates the grades.** The funnel separates grade 1 from grades 2–3 well. Stages 1–3
-  keep 24 of 26 grade 1 rows against 0 of 29 grade 2 and 4 of 71 grade 3 rows. Stage 4 then
-  removes the grade 3 rows that have RVs. It cannot remove the faint grade 3 rows without RVs.
-  That gap is the same one the start set would have if it held a faint astrometric candidate. No
-  astrometric start-set source survived stages 1–3, so here the gap costs nothing.
+  - BHOI-050, 089 and 093 (refuted in the table as "bad bootstrap") pass stages 1–3. They have
+    no epoch RVs (G 14.3–16.2). The per-visit refit with 100 bootstrap draws
+    (`ns_search/refit.py`, run by `refit_all.py`) rejects all three: their bootstrap periods
+    spread from 83–113 d up to 600–900 d. All 21 grade 1 astrometric orbits it can test pass,
+    with 46–100% of draws within 3% of the published period. Gaia BH3 (4,143 d) and BH6
+    (2,951 d) are at or beyond the end of the refit's 3,000 d search range, so they are "not
+    checked" there, not failed. A naive bootstrap would have "rejected" BH3 (0% of draws within
+    3%).
+- **What separates the grades.** The funnel separates the grades fully.
+  - Stages 1–3 keep 24 of 26 grade 1 rows, 0 of 29 grade 2 rows and 4 of 71 grade 3 rows.
+  - Stage 4 removes all 4 grade 3 rows and none of the 24 grade 1 rows.
+  - The price is two grade 1 losses (BH5 and BH15). Stage 4's grade 1 survivors are tier C,
+    because most have no survey RVs and their light curves at P ≥ 100 d cannot show
+    ellipsoidal variation. Tier is about how much independent data exists, not doubt.
 
 ![Joint fit size ratio](../img/gaia_bh_beyond_joint.png)
 
@@ -310,7 +316,7 @@ estimate does not model: orbits that are not real at all.
 |---|---|---|
 | Gaia epoch RVs, period search, shuffled null | 33 / 33 | checked |
 | Joint astrometry + RV fit | 11 / 33 (the others: predicted wobble < 0.2 mas) | checked where meaningful |
-| Refit with bootstrap | 0 (all SB1) | not applicable; run on 5 controls |
+| Refit with bootstrap | 0 (all SB1) | not applicable; run on all 27 astrometric controls at stage 4 |
 | Survey RVs (APOGEE, LAMOST, GALAH, RAVE) | 1 star with a single LAMOST epoch | **not checked** (no data) |
 | Gaia G epoch photometry | 33 / 33 | checked |
 | ZTF | 13 covered, 6 timed out (IRSA, 2026-12-04), 14 outside ZTF's sky or no rows | partly checked |
@@ -341,14 +347,14 @@ estimate does not model: orbits that are not real at all.
 
 ## Data volume and provenance
 
-New downloads, 4.4 GB (budget 8 GB), from the open DR4 bucket by range reads:
+New downloads, 4.7 GB (budget 8 GB), from the open DR4 bucket by range reads:
 
 - GaiaSource, 1.4 GB;
 - VariClassifierResult, 0.6 GB;
 - RvsEpochParametersSingle, 1.1 GB;
-- NssEpochFlags, 0.4 GB;
+- NssEpochFlags, 0.4 GB, plus 0.26 GB for the refit controls;
 - EpochPhotometry G, 0.8 GB;
-- DR4 per-visit astrometry for 25 sources via anonymous DataLink, 2 MB.
+- DR4 per-visit astrometry for 43 sources (38 new) via anonymous DataLink, about 3 MB.
 
 DR3 rows for the 2,662 sources came from the AIP Gaia TAP mirror (the ESA TAP returns 429s).
 VizieR and SIMBAD queries are cached in `<data>/gaia_dr4/beyond/evidence/`. Every request used
@@ -361,5 +367,5 @@ the repo's anonymous user agent.
 2. Ask the DR4 team, or check the DR4 known-issues page, whether SB1 orbits with K/σK < 20 on
    faint hot stars are a known failure. The start set holds 1,128 SB1 rows with m2_lower > 3, and
    these 33 are only the ones that also look "dark".
-3. To make the funnel separate the faint grade-3 BH-table rows from grade 1 (050, 089, 093), run
-   the refit bootstrap on every astrometric orbit at stage 1, not only on survivors.
+3. Extend the refit's period search beyond 3,000 d (the joint fit already handles BH3) so that
+   long-period astrometric orbits get the bootstrap test too.
