@@ -1,14 +1,22 @@
 # oddball-worlds
 
-**Citizen-science searches of NASA's TESS data: temperate planets around nearby red dwarfs, and the weirdest stars in the sky.**
+**Citizen-science searches of public sky data: temperate planets around nearby red dwarfs, the weirdest stars in NASA's TESS data, and unseen companions in ESA's Gaia DR4.**
 
-## Where things stand (November 2026)
+**Website, with the results in plain English: <https://antimatter543.github.io/oddball-worlds/>**
+
+![LHS 1140 b, a known temperate planet, re-found blind from three transits years apart](docs/img/lhs1140b_fold.png)
+
+*The planet search re-finds the known temperate planet LHS 1140 b without being told where it is.*
+
+## Where things stand (December 2026)
 
 | Track | What it does | Result so far |
 |---|---|---|
 | **C: temperate planets** (active) | Stitches together every TESS visit of a nearby red dwarf and searches for small planets with 10-60 day orbits | 4,350 stars within 50 pc searched, **no new planets**: 13 signals survive vetting against about 26 expected from noise. 15,452 more at 50-100 pc (Nov 2026): **no convincing planet**, 23 survivors against about 22 expected from false alarms, 2 left open for TESS to re-test. Every known planet in range was re-found blind. |
 | **A: weirdest stars** (parked) | Ranks ~940,000 light curves by how anomalous they are and vets the top candidates | 150 stars vetted, **none unexplained**; a few minor catalogue additions |
 | **Rubin outbursts** (parked) | Watches the Rubin alert stream for young stars flaring up | Built; waiting for Rubin to cover the Galactic plane |
+| **Gaia DR4: unseen companions** (Dec 2026) | Looks for stars orbiting something heavy and dark (neutron stars, black holes) in Gaia's orbit tables, and checks each against independent data | **Ten neutron-star candidates, none confirmed.** No new black-hole candidate: of 2,618 heavy companions outside Gaia's own black-hole table, none held up. |
+| **Eclipsing binaries** (Dec 2026) | A by-product of the planet search: pairs of stars that eclipse each other and are in no variable-star catalogue | **One submitted to the AAVSO Variable Star Index** (LP 13-133, 4 Dec 2026), waiting for a moderator. Eight more not yet re-checked. |
 
 Read [`docs/RESULTS.md`](docs/RESULTS.md) for the plain-English write-up, including how far each result can be trusted.
 Nothing in this repository is claimed as a discovery.
@@ -141,9 +149,36 @@ uv run python -I scripts/gallery_serve.py          # then open http://127.0.0.1:
   server uses no external JS or CDN.
 - **Pixel check:** `scripts/pixel_check.py` draws a TESScut difference image, signal-locus map and per-pixel light curves per card (`cards/*_pix.png`); `scripts/vet_dossier.py` adds the catalogue research.
 
-## Parked: Gaia DR4
+## Gaia DR4: unseen companions (December 2026)
 
-Gaia DR4 lands on 2 Dec 2026. A neural orbit-fitter for stars with hidden companions may join later. See `docs/PLAN.md`.
+Gaia DR4 (2 Dec 2026) lists orbits for millions of stars that are being pulled around by a companion. When the
+companion is heavy but gives no light, it may be a neutron star or a black hole. Nothing below is confirmed;
+each needs a spectrum from a ground-based telescope.
+
+- **Ten neutron-star candidates.** The strongest is Gaia DR4 6687541573416724608: a Sun-like star 354 pc away
+  with an unseen companion of about 1.6 solar masses on a 3.5-year orbit. Gaia's own velocity measurements
+  follow the curve its position measurements predict (figure). A heavy white dwarf is not ruled out. No
+  ground-based spectrum of it exists; from mid-March 2027 one would test a predicted velocity of +17.3 km/s.
+  Write-up: [`docs/spikes/gaia_ns_search.md`](docs/spikes/gaia_ns_search.md).
+- **Gaia's black-hole table.** A first look at its 29 "uncertain" rows:
+  [`docs/spikes/gaia_bh.md`](docs/spikes/gaia_bh.md).
+- **Beyond that table.** 2,618 other sources have a companion that looks heavier than 3 solar masses. Run
+  through every check available, none is a credible black-hole candidate; almost all are orbits fitted to
+  noise. The same checks keep Gaia BH1, BH2 and BH3: [`docs/spikes/gaia_bh_beyond.md`](docs/spikes/gaia_bh_beyond.md).
+- **Fitting orbits ourselves to stars Gaia gave none.** Feasible on one PC, but not worth running: Gaia already
+  tried every star whose raw measurements are public:
+  [`docs/spikes/gaia_epoch_search_probe.md`](docs/spikes/gaia_epoch_search_probe.md).
+
+![Gaia's velocity measurements of the strongest neutron-star candidate, against the curve its orbit predicts](docs/img/gaia_ns_rv_6687541573416724608.png)
+
+## A new eclipsing binary: LP 13-133
+
+LP 13-133 (TIC 435680606) is a faint red star 54 pc away. It is two nearly identical red dwarfs that orbit
+each other every 3.0078 days and eclipse twice per orbit. No variable-star catalogue listed it with a type or
+a period. It was submitted to the AAVSO Variable Star Index on 4 Dec 2026 and is waiting for a moderator.
+Details and the evidence that it is new: [`docs/vsx/tic435680606.md`](docs/vsx/tic435680606.md).
+
+![LP 13-133 folded on its 3.0078-day period: TESS, ZTF and Gaia](docs/img/vsx_tic435680606_phase.png)
 
 ## Credits and prior art
 
