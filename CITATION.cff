@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 title: "Archival FEROS velocities agree with the Gaia DR4 orbit of the 1.5 Msun dark-companion candidate Gaia DR4 6687541573416724608, with nine further candidates and a null black-hole search"
 type: software
+doi: "10.5281/zenodo.24819951"
 authors:
   - family-names: Fowdar
     given-names: Yuvraj
@@ -18,3 +19,7 @@ keywords:
   - white dwarfs
   - black holes
   - FEROS
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24819951"
+    description: "Research note, PDF and tables (Zenodo)"

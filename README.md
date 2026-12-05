@@ -4,7 +4,7 @@
 
 **Website, with the results in plain English: <https://antimatter543.github.io/oddball-worlds/>**
 
-**Research note (PDF, 4 Dec 2026):** [`paper/ns_candidates.pdf`](paper/ns_candidates.pdf): archival FEROS velocities against the Gaia DR4 orbit of a known dark-companion candidate, nine further candidates, and a null black-hole search.
+**Research note (PDF, 4 Dec 2026), published on Zenodo as [doi:10.5281/zenodo.24819951](https://doi.org/10.5281/zenodo.24819951):** [`paper/ns_candidates.pdf`](paper/ns_candidates.pdf): archival FEROS velocities against the Gaia DR4 orbit of a known dark-companion candidate, nine further candidates, and a null black-hole search.
 
 ![LHS 1140 b, a known temperate planet, re-found blind from three transits years apart](docs/img/lhs1140b_fold.png)
 
